@@ -1826,8 +1826,8 @@ if (findNurseriesButton) {
 
             {
                 enableHighAccuracy: false,
-                timeout: 15000,
-                maximumAge: 300000
+                timeout: 60000,
+                maximumAge: 600000
             }
 
         );
