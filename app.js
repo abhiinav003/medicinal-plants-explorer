@@ -1,6 +1,6 @@
 /* =========================================
-MEDICINAL PLANTS EXPLORER
-COMPLETE UPDATED APP.JS
+   MEDICINAL PLANTS EXPLORER
+   COMPLETE UPDATED APP.JS
 ========================================= */
 
 "use strict";
@@ -14,7 +14,7 @@ let cameraStream = null;
 let speechUtterance = null;
 
 /* =========================================
-PLANT DATABASE
+   PLANT DATABASE
 ========================================= */
 
 const PLANTS = [
@@ -401,8 +401,9 @@ facts: [
 
 ];
 
+
 /* =========================================
-LIGHT / DARK MODE
+   LIGHT / DARK MODE
 ========================================= */
 
 const themeButton =
@@ -410,84 +411,82 @@ document.getElementById("themeToggle");
 
 function setTheme(dark) {
 
-document.body.classList.toggle("dark", dark);  
+    document.body.classList.toggle("dark", dark);
 
-if (themeButton) {  
+    if (themeButton) {
+        themeButton.textContent = dark
+            ? "☀️ Switch to Light Mode"
+            : "🌙 Switch to Dark Mode";
+    }
 
-    themeButton.textContent = dark  
-        ? "☀️ Switch to Light Mode"  
-        : "🌙 Switch to Dark Mode";  
-
-}  
-
-localStorage.setItem(  
-    "plantTheme",  
-    dark ? "dark" : "light"  
-);
-
+    localStorage.setItem(
+        "plantTheme",
+        dark ? "dark" : "light"
+    );
 }
 
 setTheme(localStorage.getItem("plantTheme") === "dark");
 
 if (themeButton) {
 
-themeButton.addEventListener("click", function () {  
+    themeButton.addEventListener("click", function () {
 
-    const isDark =  
-        document.body.classList.contains("dark");  
+        const isDark =
+            document.body.classList.contains("dark");
 
-    setTheme(!isDark);  
+        setTheme(!isDark);
 
-});
+    });
 
 }
 
+
 /* =========================================
-PLANT OF THE DAY
+   PLANT OF THE DAY
 ========================================= */
 
 function showPlantOfTheDay() {
 
-const element =  
-    document.getElementById("plantOfTheDay");  
+    const element =
+        document.getElementById("plantOfTheDay");
 
-if (!element) return;  
+    if (!element) return;
 
-const now = new Date();  
+    const now = new Date();
 
-const start =  
-    new Date(now.getFullYear(), 0, 0);  
+    const start =
+        new Date(now.getFullYear(), 0, 0);
 
-const day = Math.floor(  
-    (now - start) / (1000 * 60 * 60 * 24)  
-);  
+    const day = Math.floor(
+        (now - start) / (1000 * 60 * 60 * 24)
+    );
 
-const plant =  
-    PLANTS[day % PLANTS.length];  
+    const plant =
+        PLANTS[day % PLANTS.length];
 
-element.innerHTML = `  
+    element.innerHTML = `
 
-    <div class="daily-icon">  
-        ${plant.emoji}  
-    </div>  
+        <div class="daily-icon">
+            ${plant.emoji}
+        </div>
 
-    <h3>${plant.name}</h3>  
+        <h3>${plant.name}</h3>
 
-    <p>  
-        <strong>Scientific Name:</strong>  
-        ${plant.scientific}  
-    </p>  
+        <p>
+            <strong>Scientific Name:</strong>
+            ${plant.scientific}
+        </p>
 
-    <p>${plant.overview}</p>  
+        <p>${plant.overview}</p>
 
-`;
-
+    `;
 }
 
 showPlantOfTheDay();
 
+
 /* =========================================
-VOICE NARRATION
+   VOICE NARRATION
 ========================================= */
 
 const speakButton =
@@ -505,229 +504,222 @@ document.getElementById("stopVoice");
 const voiceStatus =
 document.getElementById("voiceStatus");
 
+
 function stopVoice() {
 
-if ("speechSynthesis" in window) {  
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
 
-    window.speechSynthesis.cancel();  
+    speechUtterance = null;
 
-}  
-
-speechUtterance = null;  
-
-if (voiceStatus) {  
-    voiceStatus.textContent = "Voice stopped.";  
+    if (voiceStatus) {
+        voiceStatus.textContent = "Voice stopped.";
+    }
 }
 
-}
 
 function speakInformation() {
 
-const information =  
-    document.getElementById("information");  
+    const information =
+        document.getElementById("information");
 
-if (!information || !information.innerText.trim()) {  
+    if (!information || !information.innerText.trim()) {
 
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "No plant information is available to read.";  
-    }  
+        if (voiceStatus) {
+            voiceStatus.textContent =
+                "No plant information is available to read.";
+        }
 
-    return;  
+        return;
+    }
 
-}  
+    if (!("speechSynthesis" in window)) {
 
-if (!("speechSynthesis" in window)) {  
+        if (voiceStatus) {
+            voiceStatus.textContent =
+                "Voice narration is not supported by this browser.";
+        }
 
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "Voice narration is not supported by this browser.";  
-    }  
+        return;
+    }
 
-    return;  
+    window.speechSynthesis.cancel();
 
-}  
+    const textToRead =
+        information.innerText
+            .replace(/\s+/g, " ")
+            .trim();
 
-// Stop any previous narration.  
+    speechUtterance =
+        new SpeechSynthesisUtterance(textToRead);
 
-window.speechSynthesis.cancel();  
+    speechUtterance.lang = "en-IN";
+    speechUtterance.rate = 0.9;
+    speechUtterance.pitch = 1;
+    speechUtterance.volume = 1;
 
-// Read the visible plant information.  
+    const voices =
+        window.speechSynthesis.getVoices();
 
-const textToRead =  
-    information.innerText  
-        .replace(/\s+/g, " ")  
-        .trim();  
+    const preferredVoice =
+        voices.find(voice =>
+            voice.lang.toLowerCase() === "en-in"
+        ) ||
+        voices.find(voice =>
+            voice.lang.toLowerCase().startsWith("en")
+        );
 
-speechUtterance =  
-    new SpeechSynthesisUtterance(textToRead);  
+    if (preferredVoice) {
+        speechUtterance.voice = preferredVoice;
+    }
 
-// Voice settings.  
+    speechUtterance.onstart = function () {
 
-speechUtterance.lang = "en-IN";  
-speechUtterance.rate = 0.9;  
-speechUtterance.pitch = 1;  
-speechUtterance.volume = 1;  
+        if (voiceStatus) {
+            voiceStatus.textContent =
+                "🔊 Reading plant information...";
+        }
 
-// Try to select an Indian English voice.  
+    };
 
-const voices =  
-    window.speechSynthesis.getVoices();  
+    speechUtterance.onend = function () {
 
-const preferredVoice =  
-    voices.find(voice =>  
-        voice.lang.toLowerCase() === "en-in"  
-    ) ||  
-    voices.find(voice =>  
-        voice.lang.toLowerCase().startsWith("en")  
-    );  
+        if (voiceStatus) {
+            voiceStatus.textContent =
+                "✅ Finished reading plant information.";
+        }
 
-if (preferredVoice) {  
-    speechUtterance.voice = preferredVoice;  
-}  
+    };
 
-speechUtterance.onstart = function () {  
+    speechUtterance.onerror = function (event) {
 
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "🔊 Reading plant information...";  
-    }  
+        if (voiceStatus) {
 
-};  
+            voiceStatus.textContent =
+                event.error === "canceled"
+                    ? "Voice stopped."
+                    : "Unable to play the voice. Please try again.";
 
-speechUtterance.onend = function () {  
+        }
 
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "✅ Finished reading plant information.";  
-    }  
+    };
 
-};  
-
-speechUtterance.onerror = function (event) {  
-
-    if (voiceStatus) {  
-
-        voiceStatus.textContent =  
-            event.error === "canceled"  
-                ? "Voice stopped."  
-                : "Unable to play the voice. Please try again.";  
-
-    }  
-
-};  
-
-window.speechSynthesis.speak(speechUtterance);
-
+    window.speechSynthesis.speak(speechUtterance);
 }
+
 
 if (speakButton) {
 
-speakButton.addEventListener(  
-    "click",  
-    speakInformation  
-);
+    speakButton.addEventListener(
+        "click",
+        speakInformation
+    );
 
 }
+
 
 if (pauseButton) {
 
-pauseButton.addEventListener("click", function () {  
+    pauseButton.addEventListener("click", function () {
 
-    if (  
-        "speechSynthesis" in window &&  
-        window.speechSynthesis.speaking  
-    ) {  
+        if (
+            "speechSynthesis" in window &&
+            window.speechSynthesis.speaking
+        ) {
 
-        window.speechSynthesis.pause();  
+            window.speechSynthesis.pause();
 
-        if (voiceStatus) {  
-            voiceStatus.textContent = "⏸️ Voice paused.";  
-        }  
+            if (voiceStatus) {
+                voiceStatus.textContent = "⏸️ Voice paused.";
+            }
 
-    }  
+        }
 
-});
+    });
 
 }
+
 
 if (resumeButton) {
 
-resumeButton.addEventListener("click", function () {  
+    resumeButton.addEventListener("click", function () {
 
-    if (  
-        "speechSynthesis" in window &&  
-        window.speechSynthesis.paused  
-    ) {  
+        if (
+            "speechSynthesis" in window &&
+            window.speechSynthesis.paused
+        ) {
 
-        window.speechSynthesis.resume();  
+            window.speechSynthesis.resume();
 
-        if (voiceStatus) {  
-            voiceStatus.textContent =  
-                "▶️ Continuing narration...";  
-        }  
+            if (voiceStatus) {
+                voiceStatus.textContent =
+                    "▶️ Continuing narration...";
+            }
 
-    }  
+        }
 
-});
+    });
 
 }
+
 
 if (stopButton) {
 
-stopButton.addEventListener(  
-    "click",  
-    stopVoice  
-);
+    stopButton.addEventListener(
+        "click",
+        stopVoice
+    );
 
 }
 
+
 /* =========================================
-LOAD TEACHABLE MACHINE MODEL
+   LOAD TEACHABLE MACHINE MODEL
 ========================================= */
 
 async function loadModel() {
 
-if (model) return model;  
+    if (model) return model;
 
-const status =  
-    document.getElementById("modelStatus");  
+    const status =
+        document.getElementById("modelStatus");
 
-try {  
+    try {
 
-    if (status) {  
-        status.textContent = "Loading AI model...";  
-    }  
+        if (status) {
+            status.textContent = "Loading AI model...";
+        }
 
-    model = await tmImage.load(  
-        MODEL_URL + "model.json",  
-        MODEL_URL + "metadata.json"  
-    );  
+        model = await tmImage.load(
+            MODEL_URL + "model.json",
+            MODEL_URL + "metadata.json"
+        );
 
-    if (status) {  
-        status.textContent =  
-            "AI model loaded successfully!";  
-    }  
+        if (status) {
+            status.textContent =
+                "AI model loaded successfully!";
+        }
 
-    return model;  
+        return model;
 
-} catch (error) {  
+    } catch (error) {
 
-    console.error(error);  
+        console.error(error);
 
-    if (status) {  
-        status.textContent =  
-            "Unable to load AI model. Check your internet connection.";  
-    }  
+        if (status) {
+            status.textContent =
+                "Unable to load AI model. Check your internet connection.";
+        }
 
-    throw error;  
+        throw error;
 
+    }
 }
 
-}
 
 /* =========================================
-IMAGE UPLOAD
+   IMAGE UPLOAD
 ========================================= */
 
 const fileInput =
@@ -739,116 +731,119 @@ document.getElementById("preview");
 const previewBox =
 document.getElementById("previewBox");
 
+
 if (fileInput) {
 
-fileInput.addEventListener("change", function (event) {  
+    fileInput.addEventListener("change", function (event) {
 
-    const file = event.target.files[0];  
+        const file = event.target.files[0];
 
-    if (!file) return;  
+        if (!file) return;
 
-    if (!file.type.startsWith("image/")) {  
+        if (!file.type.startsWith("image/")) {
 
-        alert("Please select an image file.");  
+            alert("Please select an image file.");
 
-        fileInput.value = "";  
+            fileInput.value = "";
 
-        return;  
+            return;
+        }
 
-    }  
+        const reader = new FileReader();
 
-    const reader = new FileReader();  
+        reader.onload = function (e) {
 
-    reader.onload = function (e) {  
+            const image = new Image();
 
-        const image = new Image();  
+            image.onload = function () {
 
-        image.onload = function () {  
+                selectedImage = image;
 
-            selectedImage = image;  
+                if (preview) {
+                    preview.src = e.target.result;
+                }
 
-            if (preview) {  
-                preview.src = e.target.result;  
-            }  
+                if (previewBox) {
+                    previewBox.style.display = "block";
+                }
 
-            if (previewBox) {  
-                previewBox.style.display = "block";  
-            }  
+            };
 
-        };  
+            image.onerror = function () {
 
-        image.onerror = function () {  
+                alert("Unable to open this image. Please choose another.");
 
-            alert("Unable to open this image. Please choose another.");  
+            };
 
-        };  
+            image.src = e.target.result;
 
-        image.src = e.target.result;  
+        };
 
-    };  
+        reader.readAsDataURL(file);
 
-    reader.readAsDataURL(file);  
+        stopCamera();
 
-    stopCamera();  
-
-});
+    });
 
 }
 
+
 /* =========================================
-REMOVE SELECTED IMAGE
+   REMOVE SELECTED IMAGE
 ========================================= */
 
 const removeButton =
 document.getElementById("remove");
 
+
 if (removeButton) {
 
-removeButton.addEventListener("click", function () {  
+    removeButton.addEventListener("click", function () {
 
-    selectedImage = null;  
+        selectedImage = null;
 
-    stopVoice();  
+        stopVoice();
 
-    if (preview) {  
-        preview.src = "";  
-    }  
+        if (preview) {
+            preview.src = "";
+        }
 
-    if (previewBox) {  
-        previewBox.style.display = "none";  
-    }  
+        if (previewBox) {
+            previewBox.style.display = "none";
+        }
 
-    if (fileInput) {  
-        fileInput.value = "";  
-    }  
+        if (fileInput) {
+            fileInput.value = "";
+        }
 
-    const predictions =  
-        document.getElementById("predictions");  
+        const predictions =
+            document.getElementById("predictions");
 
-    if (predictions) {  
-        predictions.innerHTML = "";  
-    }  
+        if (predictions) {
+            predictions.innerHTML = "";
+        }
 
-    const informationSection =  
-        document.getElementById("informationSection");  
+        const informationSection =
+            document.getElementById("informationSection");
 
-    if (informationSection) {  
-        informationSection.style.display = "none";  
-    }  
+        if (informationSection) {
+            informationSection.style.display = "none";
+        }
 
-    const categoryStatus =  
-        document.getElementById("categoryStatus");  
+        const categoryStatus =
+            document.getElementById("categoryStatus");
 
-    if (categoryStatus) {  
-        categoryStatus.textContent = "";  
-    }  
+        if (categoryStatus) {
+            categoryStatus.textContent = "";
+        }
 
-});
+    });
 
 }
 
+
 /* =========================================
-WEBCAM
+   WEBCAM
 ========================================= */
 
 const startCameraButton =
@@ -869,521 +864,979 @@ document.getElementById("capturePhoto");
 const stopCameraButton =
 document.getElementById("stopCamera");
 
+
 async function startCamera() {
 
-try {  
+    try {
 
-    if (  
-        !navigator.mediaDevices ||  
-        !navigator.mediaDevices.getUserMedia  
-    ) {  
+        if (
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
 
-        alert("Your browser does not support webcam access.");  
+            alert("Your browser does not support webcam access.");
 
-        return;  
+            return;
+        }
 
-    }  
+        cameraStream =
+            await navigator.mediaDevices.getUserMedia({
 
-    cameraStream =  
-        await navigator.mediaDevices.getUserMedia({  
+                video: {
+                    facingMode: "environment"
+                },
 
-            video: {  
-                facingMode: "environment"  
-            },  
+                audio: false
 
-            audio: false  
+            });
 
-        });  
+        cameraVideo.srcObject = cameraStream;
 
-    cameraVideo.srcObject = cameraStream;  
+        await cameraVideo.play();
 
-    await cameraVideo.play();  
+        cameraBox.style.display = "block";
 
-    cameraBox.style.display = "block";  
+    } catch (error) {
 
-} catch (error) {  
+        console.error(error);
 
-    console.error(error);  
+        alert(
+            "Camera could not be opened. Please allow camera permission."
+        );
 
-    alert(  
-        "Camera could not be opened. Please allow camera permission."  
-    );  
-
+    }
 }
 
-}
 
 function stopCamera() {
 
-if (cameraStream) {  
+    if (cameraStream) {
 
-    cameraStream.getTracks().forEach(track => {  
-        track.stop();  
-    });  
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
 
-    cameraStream = null;  
+        cameraStream = null;
 
-}  
+    }
 
-if (cameraVideo) {  
-    cameraVideo.srcObject = null;  
-}  
+    if (cameraVideo) {
+        cameraVideo.srcObject = null;
+    }
 
-if (cameraBox) {  
-    cameraBox.style.display = "none";  
+    if (cameraBox) {
+        cameraBox.style.display = "none";
+    }
+
 }
 
-}
 
 if (startCameraButton) {
 
-startCameraButton.addEventListener(  
-    "click",  
-    startCamera  
-);
+    startCameraButton.addEventListener(
+        "click",
+        startCamera
+    );
 
 }
+
 
 if (stopCameraButton) {
 
-stopCameraButton.addEventListener(  
-    "click",  
-    stopCamera  
-);
+    stopCameraButton.addEventListener(
+        "click",
+        stopCamera
+    );
 
 }
+
 
 if (captureButton) {
 
-captureButton.addEventListener("click", function () {  
+    captureButton.addEventListener("click", function () {
 
-    if (!cameraVideo || !cameraCanvas) return;  
+        if (!cameraVideo || !cameraCanvas) return;
 
-    const width = cameraVideo.videoWidth;  
-    const height = cameraVideo.videoHeight;  
+        const width = cameraVideo.videoWidth;
+        const height = cameraVideo.videoHeight;
 
-    if (!width || !height) {  
+        if (!width || !height) {
 
-        alert("Camera is not ready yet.");  
+            alert("Camera is not ready yet.");
 
-        return;  
+            return;
+        }
 
-    }  
+        cameraCanvas.width = width;
+        cameraCanvas.height = height;
 
-    cameraCanvas.width = width;  
-    cameraCanvas.height = height;  
+        const context =
+            cameraCanvas.getContext("2d");
 
-    const context =  
-        cameraCanvas.getContext("2d");  
+        context.drawImage(
+            cameraVideo,
+            0,
+            0,
+            width,
+            height
+        );
 
-    context.drawImage(  
-        cameraVideo,  
-        0,  
-        0,  
-        width,  
-        height  
-    );  
+        const imageData =
+            cameraCanvas.toDataURL("image/png");
 
-    const imageData =  
-        cameraCanvas.toDataURL("image/png");  
+        const image = new Image();
 
-    const image = new Image();  
+        image.onload = function () {
 
-    image.onload = function () {  
+            selectedImage = image;
 
-        selectedImage = image;  
+            if (preview) {
+                preview.src = imageData;
+            }
 
-        if (preview) {  
-            preview.src = imageData;  
-        }  
+            if (previewBox) {
+                previewBox.style.display = "block";
+            }
 
-        if (previewBox) {  
-            previewBox.style.display = "block";  
-        }  
+        };
 
-    };  
+        image.src = imageData;
 
-    image.src = imageData;  
+        stopCamera();
 
-    stopCamera();  
-
-});
+    });
 
 }
 
+
 /* =========================================
-MATCH AI CLASS WITH PLANT
+   MATCH AI CLASS WITH PLANT
 ========================================= */
 
 function normalize(text) {
 
-return String(text)  
-    .toLowerCase()  
-    .replace(/[^a-z0-9]/g, "");
+    return String(text)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
 
 }
+
 
 function findPlant(className) {
 
-const target = normalize(className);  
+    const target = normalize(className);
 
-// First, look for an exact match.  
+    const exactMatch = PLANTS.find(plant => {
 
-const exactMatch = PLANTS.find(plant => {  
+        const names = [
+            plant.name,
+            plant.scientific,
+            ...plant.aliases
+        ];
 
-    const names = [  
-        plant.name,  
-        plant.scientific,  
-        ...plant.aliases  
-    ];  
+        return names.some(name =>
+            normalize(name) === target
+        );
 
-    return names.some(name =>  
-        normalize(name) === target  
-    );  
+    });
 
-});  
+    if (exactMatch) return exactMatch;
 
-if (exactMatch) return exactMatch;  
+    return PLANTS.find(plant => {
 
-// Then try a carefully limited partial match.  
+        const names = [
+            plant.name,
+            plant.scientific,
+            ...plant.aliases
+        ];
 
-return PLANTS.find(plant => {  
+        return names.some(name => {
 
-    const names = [  
-        plant.name,  
-        plant.scientific,  
-        ...plant.aliases  
-    ];  
+            const normalizedName = normalize(name);
 
-    return names.some(name => {  
+            return normalizedName.length >= 5 &&
+                target.length >= 5 &&
+                (
+                    target.includes(normalizedName) ||
+                    normalizedName.includes(target)
+                );
 
-        const normalizedName = normalize(name);  
+        });
 
-        return normalizedName.length >= 5 &&  
-            target.length >= 5 &&  
-            (  
-                target.includes(normalizedName) ||  
-                normalizedName.includes(target)  
-            );  
-
-    });  
-
-});
+    });
 
 }
 
+
 /* =========================================
-DISPLAY PLANT INFORMATION
+   DISPLAY PLANT INFORMATION
 ========================================= */
 
 function displayPlant(plant) {
 
-const section =  
-    document.getElementById("informationSection");  
+    const section =
+        document.getElementById("informationSection");
 
-const information =  
-    document.getElementById("information");  
+    const information =
+        document.getElementById("information");
 
-if (!section || !information) return;  
+    if (!section || !information) return;
 
-// Stop previous plant narration.  
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
 
-if ("speechSynthesis" in window) {  
-    window.speechSynthesis.cancel();  
-}  
+    speechUtterance = null;
 
-speechUtterance = null;  
+    if (voiceStatus) {
+        voiceStatus.textContent = "";
+    }
 
-if (voiceStatus) {  
-    voiceStatus.textContent = "";  
-}  
+    if (!plant) {
 
-if (!plant) {  
+        section.style.display = "block";
 
-    section.style.display = "block";  
+        information.innerHTML = `
 
-    information.innerHTML = `  
+            <h2>Plant Information</h2>
 
-        <h2>Plant Information</h2>  
+            <p>
+                No matching plant information was found.
+                Please check the Teachable Machine class labels.
+            </p>
 
-        <p>  
-            No matching plant information was found.  
-            Please check the Teachable Machine class labels.  
-        </p>  
+        `;
 
-    `;  
+        section.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
 
-    section.scrollIntoView({  
-        behavior: "smooth",  
-        block: "start"  
-    });  
+        return;
+    }
 
-    return;  
+    information.innerHTML = `
 
-}  
+        <h2>${plant.emoji} ${plant.name}</h2>
 
-information.innerHTML = `  
+        <h3>Scientific Name</h3>
 
-    <h2>${plant.emoji} ${plant.name}</h2>  
+        <p><em>${plant.scientific}</em></p>
 
-    <h3>Scientific Name</h3>  
+        <h3>Overview</h3>
 
-    <p><em>${plant.scientific}</em></p>  
+        <p>${plant.overview}</p>
 
-    <h3>Overview</h3>  
+        <h3>Characteristics</h3>
 
-    <p>${plant.overview}</p>  
+        <p>${plant.characteristics}</p>
 
-    <h3>Characteristics</h3>  
+        <h3>Origin</h3>
 
-    <p>${plant.characteristics}</p>  
+        <p>${plant.origin}</p>
 
-    <h3>Origin</h3>  
+        <h3>Traditional and Common Uses</h3>
 
-    <p>${plant.origin}</p>  
+        <ul>
+            ${plant.uses.map(use =>
+                `<li>${use}</li>`
+            ).join("")}
+        </ul>
 
-    <h3>Traditional and Common Uses</h3>  
+        <h3>Interesting Facts</h3>
 
-    <ul>  
-        ${plant.uses.map(use =>  
-            `<li>${use}</li>`  
-        ).join("")}  
-    </ul>  
+        <ul>
+            ${plant.facts.map(fact =>
+                `<li>${fact}</li>`
+            ).join("")}
+        </ul>
 
-    <h3>Interesting Facts</h3>  
+        <div class="info-note">
 
-    <ul>  
-        ${plant.facts.map(fact =>  
-            `<li>${fact}</li>`  
-        ).join("")}  
-    </ul>  
+            <strong>Educational Note:</strong>
 
-    <div class="info-note">  
+            This information is provided for botanical
+            learning. It is not medical advice or a
+            recommendation to use plants for treating
+            health conditions.
 
-        <strong>Educational Note:</strong>  
+        </div>
 
-        This information is provided for botanical  
-        learning. It is not medical advice or a  
-        recommendation to use plants for treating  
-        health conditions.  
+    `;
 
-    </div>  
+    section.style.display = "block";
 
-`;  
+    section.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 
-section.style.display = "block";  
+    /*
+       AUTOMATIC VOICE:
+       Start reading after the information is displayed.
+       Some browsers may block automatic speech, so the
+       manual Listen button remains available.
+    */
 
-section.scrollIntoView({  
-    behavior: "smooth",  
-    block: "start"  
-});
+    if ("speechSynthesis" in window) {
+
+        setTimeout(function () {
+
+            speakInformation();
+
+        }, 500);
+
+    }
 
 }
 
+
 /* =========================================
-AI CLASSIFICATION
+   AI CLASSIFICATION
 ========================================= */
 
 const classifyButton =
 document.getElementById("classify");
 
+
 if (classifyButton) {
 
-classifyButton.addEventListener("click", async function () {  
+    classifyButton.addEventListener("click", async function () {
 
-    const status =  
-        document.getElementById("categoryStatus");  
+        const status =
+            document.getElementById("categoryStatus");
 
-    const predictionArea =  
-        document.getElementById("predictions");  
+        const predictionArea =
+            document.getElementById("predictions");
 
-    if (!selectedImage) {  
+        if (!selectedImage) {
 
-        alert(  
-            "Please upload an image or capture a photo first."  
-        );  
+            alert(
+                "Please upload an image or capture a photo first."
+            );
 
-        return;  
+            return;
+        }
 
-    }  
+        try {
 
-    try {  
+            classifyButton.disabled = true;
 
-        classifyButton.disabled = true;  
+            if (status) {
+                status.textContent =
+                    "Analysing your plant image...";
+            }
 
-        if (status) {  
-            status.textContent =  
-                "Analysing your plant image...";  
-        }  
+            if (predictionArea) {
+                predictionArea.innerHTML = "";
+            }
 
-        if (predictionArea) {  
-            predictionArea.innerHTML = "";  
-        }  
+            const ai = await loadModel();
 
-        const ai = await loadModel();  
+            const results =
+                await ai.predict(selectedImage);
 
-        const results =  
-            await ai.predict(selectedImage);  
+            results.sort(
+                (a, b) => b.probability - a.probability
+            );
 
-        results.sort(  
-            (a, b) => b.probability - a.probability  
-        );  
+            if (!results.length) {
 
-        if (!results.length) {  
+                throw new Error("No predictions returned.");
 
-            throw new Error("No predictions returned.");  
+            }
 
-        }  
+            const best = results[0];
 
-        const best = results[0];  
+            const confidence =
+                best.probability * 100;
 
-        const confidence =  
-            best.probability * 100;  
+            if (predictionArea) {
 
-        if (predictionArea) {  
+                predictionArea.innerHTML = `
 
-            predictionArea.innerHTML = `  
+                    <h3>AI Predictions</h3>
 
-                <h3>AI Predictions</h3>  
+                    ${results.map(result => {
 
-                ${results.map(result => {  
+                        const percent =
+                            (result.probability * 100).toFixed(1);
 
-                    const percent =  
-                        (result.probability * 100).toFixed(1);  
+                        return `
 
-                    return `  
+                            <div class="prediction-item">
 
-                        <div class="prediction-item">  
+                                <strong>
+                                    ${result.className}
+                                </strong>
 
-                            <strong>  
-                                ${result.className}  
-                            </strong>  
+                                <span style="float:right">
+                                    ${percent}%
+                                </span>
 
-                            <span style="float:right">  
-                                ${percent}%  
-                            </span>  
+                                <div class="prediction-bar">
 
-                            <div class="prediction-bar">  
+                                    <div
+                                        class="prediction-fill"
+                                        style="width:${percent}%">
+                                    </div>
 
-                                <div  
-                                    class="prediction-fill"  
-                                    style="width:${percent}%">  
-                                </div>  
+                                </div>
 
-                            </div>  
+                            </div>
 
-                        </div>  
+                        `;
 
-                    `;  
+                    }).join("")}
 
-                }).join("")}  
+                `;
 
-            `;  
+            }
 
-        }  
+            if (confidence < 50) {
 
-        if (confidence < 50) {  
+                if (status) {
 
-            if (status) {  
+                    status.textContent =
+                        "The AI is uncertain. Please try a clearer plant image.";
 
-                status.textContent =  
-                    "The AI is uncertain. Please try a clearer plant image.";  
+                }
 
-            }  
+                displayPlant(null);
 
-            displayPlant(null);  
+                return;
+            }
 
-            return;  
+            if (status) {
 
-        }  
+                status.textContent =
+                    "Identification result: " + best.className;
 
-        if (status) {  
+            }
 
-            status.textContent =  
-                "Identification result: " + best.className;  
+            const plant =
+                findPlant(best.className);
 
-        }  
+            displayPlant(plant);
 
-        const plant =  
-            findPlant(best.className);  
+        } catch (error) {
 
-        displayPlant(plant);  
+            console.error(error);
 
-    } catch (error) {  
+            if (status) {
 
-        console.error(error);  
+                status.textContent =
+                    "Identification failed. Please try again.";
 
-        if (status) {  
+            }
 
-            status.textContent =  
-                "Identification failed. Please try again.";  
+        } finally {
 
-        }  
+            classifyButton.disabled = false;
 
-    } finally {  
+        }
 
-        classifyButton.disabled = false;  
-
-    }  
-
-});
+    });
 
 }
 
+
 /* =========================================
-COPY PLANT INFORMATION
+   COPY PLANT INFORMATION
 ========================================= */
 
 const copyButton =
 document.getElementById("copy");
 
+
 if (copyButton) {
 
-copyButton.addEventListener("click", async function () {  
+    copyButton.addEventListener("click", async function () {
 
-    const information =  
-        document.getElementById("information");  
+        const information =
+            document.getElementById("information");
 
-    const copyStatus =  
-        document.getElementById("copyStatus");  
+        const copyStatus =
+            document.getElementById("copyStatus");
 
-    if (  
-        !information ||  
-        !information.innerText.trim()  
-    ) {  
+        if (
+            !information ||
+            !information.innerText.trim()
+        ) {
 
-        return;  
+            return;
 
-    }  
+        }
 
-    try {  
+        try {
 
-        await navigator.clipboard.writeText(  
-            information.innerText  
-        );  
+            await navigator.clipboard.writeText(
+                information.innerText
+            );
 
-        if (copyStatus) {  
+            if (copyStatus) {
 
-            copyStatus.textContent =  
-                "Plant information copied successfully!";  
+                copyStatus.textContent =
+                    "Plant information copied successfully!";
 
-        }  
+            }
 
-    } catch (error) {  
+        } catch (error) {
 
-        if (copyStatus) {  
+            if (copyStatus) {
 
-            copyStatus.textContent =  
-                "Copy is not available in this browser.";  
+                copyStatus.textContent =
+                    "Copy is not available in this browser.";
 
-        }  
+            }
 
-    }  
+        }
 
-});
+    });
 
 }
 
+
 /* =========================================
-END OF APP.JS
+   NEARBY PLANT NURSERIES
+   OPENSTREETMAP + DEVICE LOCATION
+========================================= */
+
+const findNurseriesButton =
+document.getElementById("findNurseries");
+
+const nurseryStatus =
+document.getElementById("nurseryStatus");
+
+const nurseryResults =
+document.getElementById("nurseryResults");
+
+
+/* Calculate distance between two coordinates. */
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+
+    const earthRadius = 6371;
+
+    const toRadians = degrees =>
+        degrees * Math.PI / 180;
+
+    const differenceLat =
+        toRadians(lat2 - lat1);
+
+    const differenceLon =
+        toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(differenceLat / 2) ** 2 +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(differenceLon / 2) ** 2;
+
+    const c =
+        2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+
+    return earthRadius * c;
+
+}
+
+
+/* Escape text before adding OpenStreetMap data to HTML. */
+
+function escapeNurseryText(value) {
+
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+/* Get a usable coordinate from an OSM result. */
+
+function getNurseryCoordinates(place) {
+
+    if (
+        typeof place.lat === "number" &&
+        typeof place.lon === "number"
+    ) {
+
+        return {
+            lat: place.lat,
+            lon: place.lon
+        };
+
+    }
+
+    if (
+        place.center &&
+        typeof place.center.lat === "number" &&
+        typeof place.center.lon === "number"
+    ) {
+
+        return {
+            lat: place.center.lat,
+            lon: place.center.lon
+        };
+
+    }
+
+    return null;
+
+}
+
+
+/* Build a readable address from available OSM tags. */
+
+function getNurseryAddress(tags) {
+
+    const parts = [];
+
+    const street =
+        tags["addr:street"] || "";
+
+    const houseNumber =
+        tags["addr:housenumber"] || "";
+
+    if (houseNumber || street) {
+        parts.push(
+            [houseNumber, street].filter(Boolean).join(" ")
+        );
+    }
+
+    if (tags["addr:suburb"]) {
+        parts.push(tags["addr:suburb"]);
+    }
+
+    if (tags["addr:city"]) {
+        parts.push(tags["addr:city"]);
+    } else if (tags["addr:town"]) {
+        parts.push(tags["addr:town"]);
+    }
+
+    if (tags["addr:postcode"]) {
+        parts.push(tags["addr:postcode"]);
+    }
+
+    return parts.length
+        ? parts.join(", ")
+        : "Address not available in map data";
+
+}
+
+
+/* Search nearby nurseries through OpenStreetMap Overpass. */
+
+async function searchNearbyNurseries(latitude, longitude) {
+
+    if (nurseryStatus) {
+        nurseryStatus.textContent =
+            "Searching for nearby plant nurseries...";
+    }
+
+    if (nurseryResults) {
+        nurseryResults.innerHTML = "";
+    }
+
+    const radius = 5000;
+
+    const query = `
+        [out:json][timeout:25];
+        (
+          node["shop"="garden"](around:${radius},${latitude},${longitude});
+          way["shop"="garden"](around:${radius},${latitude},${longitude});
+          relation["shop"="garden"](around:${radius},${latitude},${longitude});
+
+          node["garden_centre"="yes"](around:${radius},${latitude},${longitude});
+          way["garden_centre"="yes"](around:${radius},${latitude},${longitude});
+          relation["garden_centre"="yes"](around:${radius},${latitude},${longitude});
+
+          node["landuse"="plant_nursery"](around:${radius},${latitude},${longitude});
+          way["landuse"="plant_nursery"](around:${radius},${latitude},${longitude});
+          relation["landuse"="plant_nursery"](around:${radius},${latitude},${longitude});
+        );
+        out center tags;
+    `;
+
+    const endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter"
+    ];
+
+    let data = null;
+    let lastError = null;
+
+    for (const endpoint of endpoints) {
+
+        try {
+
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded;charset=UTF-8"
+                },
+                body: "data=" + encodeURIComponent(query)
+            });
+
+            if (!response.ok) {
+                throw new Error("Map service returned an error.");
+            }
+
+            data = await response.json();
+
+            break;
+
+        } catch (error) {
+
+            lastError = error;
+
+        }
+
+    }
+
+    if (!data) {
+        throw lastError || new Error("Unable to contact map service.");
+    }
+
+    const places = (data.elements || [])
+        .map(place => {
+
+            const coordinates =
+                getNurseryCoordinates(place);
+
+            if (!coordinates) return null;
+
+            const tags = place.tags || {};
+
+            const name =
+                tags.name ||
+                tags.brand ||
+                tags.operator ||
+                "Plant nursery / garden shop";
+
+            const distance = calculateDistance(
+                latitude,
+                longitude,
+                coordinates.lat,
+                coordinates.lon
+            );
+
+            return {
+                name,
+                address: getNurseryAddress(tags),
+                distance,
+                latitude: coordinates.lat,
+                longitude: coordinates.lon
+            };
+
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.distance - b.distance);
+
+    /* Remove duplicate map entries. */
+
+    const uniquePlaces = [];
+    const seen = new Set();
+
+    places.forEach(place => {
+
+        const key =
+            place.name.toLowerCase() +
+            "_" +
+            place.latitude.toFixed(4) +
+            "_" +
+            place.longitude.toFixed(4);
+
+        if (!seen.has(key)) {
+
+            seen.add(key);
+            uniquePlaces.push(place);
+
+        }
+
+    });
+
+    displayNurseryResults(uniquePlaces);
+
+}
+
+
+/* Display nursery cards. */
+
+function displayNurseryResults(places) {
+
+    if (!nurseryResults || !nurseryStatus) return;
+
+    nurseryResults.innerHTML = "";
+
+    if (!places.length) {
+
+        nurseryStatus.textContent =
+            "No mapped plant nurseries were found within 5 km.";
+
+        nurseryResults.innerHTML = `
+
+            <p>
+                Try searching again later or check a map app
+                for additional nearby garden shops and nurseries.
+            </p>
+
+        `;
+
+        return;
+    }
+
+    nurseryStatus.textContent =
+        `Found ${places.length} nearby nursery or garden shop result(s).`;
+
+    nurseryResults.innerHTML = places.map(place => {
+
+        const safeName =
+            escapeNurseryText(place.name);
+
+        const safeAddress =
+            escapeNurseryText(place.address);
+
+        const distance =
+            place.distance < 1
+                ? `${Math.round(place.distance * 1000)} m`
+                : `${place.distance.toFixed(1)} km`;
+
+        const directionsUrl =
+            "https://www.google.com/maps/dir/?api=1&destination=" +
+            encodeURIComponent(
+                `${place.latitude},${place.longitude}`
+            );
+
+        return `
+
+            <div class="nursery-result">
+
+                <h3>🌱 ${safeName}</h3>
+
+                <p>
+                    <strong>Distance:</strong>
+                    ${distance}
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    ${safeAddress}
+                </p>
+
+                <a
+                    href="${directionsUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Get Directions
+                </a>
+
+            </div>
+
+        `;
+
+    }).join("");
+
+}
+
+
+/* Button click: ask for location permission and search. */
+
+if (findNurseriesButton) {
+
+    findNurseriesButton.addEventListener("click", function () {
+
+        if (!navigator.geolocation) {
+
+            if (nurseryStatus) {
+                nurseryStatus.textContent =
+                    "Location services are not supported by this browser.";
+            }
+
+            return;
+        }
+
+        if (nurseryStatus) {
+            nurseryStatus.textContent =
+                "Requesting your location permission...";
+        }
+
+        if (nurseryResults) {
+            nurseryResults.innerHTML = "";
+        }
+
+        navigator.geolocation.getCurrentPosition(
+
+            async function (position) {
+
+                const latitude =
+                    position.coords.latitude;
+
+                const longitude =
+                    position.coords.longitude;
+
+                try {
+
+                    await searchNearbyNurseries(
+                        latitude,
+                        longitude
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    if (nurseryStatus) {
+                        nurseryStatus.textContent =
+                            "Could not load nursery results. Please try again later.";
+                    }
+
+                }
+
+            },
+
+            function (error) {
+
+                let message =
+                    "Unable to access your location.";
+
+                if (error.code === 1) {
+                    message =
+                        "Location permission was denied. Allow location access in your browser to find nearby nurseries.";
+                } else if (error.code === 2) {
+                    message =
+                        "Your location could not be determined. Please check your device location settings.";
+                } else if (error.code === 3) {
+                    message =
+                        "Location request timed out. Please try again.";
+                }
+
+                if (nurseryStatus) {
+                    nurseryStatus.textContent = message;
+                }
+
+            },
+
+            {
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 300000
+            }
+
+        );
+
+    });
+
+}
+
+
+/* =========================================
+   END OF APP.JS
 ========================================= */
