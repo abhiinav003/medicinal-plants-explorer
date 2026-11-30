@@ -509,6 +509,78 @@ button:disabled {
 
 
 /* =========================================
+   NEARBY PLANT NURSERIES
+   NEW ADDITION
+========================================= */
+
+.nursery-card {
+    text-align: center;
+}
+
+.nursery-card h3 {
+    margin-bottom: 10px;
+}
+
+.nursery-card > p {
+    margin-bottom: 15px;
+}
+
+#findNurseries {
+    background: var(--green);
+    color: white;
+    padding: 13px 25px;
+    border-radius: 30px;
+    margin: 15px 0;
+}
+
+#nurseryStatus {
+    margin: 12px 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.nursery-result {
+    text-align: left;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.nursery-result h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.nursery-result p {
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+.nursery-result a {
+    display: inline-block;
+    background: var(--green);
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.nursery-result a:hover {
+    opacity: 0.85;
+}
+
+.nursery-note {
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+
+/* =========================================
    GAMES
 ========================================= */
 
@@ -586,6 +658,10 @@ footer {
 
     .upload-area {
         padding: 28px 14px;
+    }
+
+    .nursery-result {
+        padding: 14px;
     }
 
 }
