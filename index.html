@@ -2,9 +2,7 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Medicinal Plants Explorer</title>
@@ -14,63 +12,43 @@
     <meta name="description"
     content="Explore medicinal plants through an AI-powered plant identification model and botanical learning activities.">
 
-    <link rel="stylesheet" href="style.css?v=24">
-
+    <link rel="stylesheet" href="style.css?v=25">
 </head>
 
 <body>
 
     <!-- FLOATING LEAVES -->
-
     <div class="leaves-background">
-
         <span class="leaf">🍃</span>
         <span class="leaf">🌿</span>
         <span class="leaf">🍃</span>
         <span class="leaf">🌱</span>
         <span class="leaf">🍃</span>
-
     </div>
 
-
     <!-- HEADER -->
-
     <header>
-
         <div class="container">
-
             <h1>🌿 Medicinal Plants Explorer</h1>
-
             <p>
                 Discover the fascinating world of medicinal plants
                 through Artificial Intelligence.
             </p>
-
         </div>
-
     </header>
-
 
     <main class="container">
 
-
         <!-- THEME TOGGLE -->
-
         <div class="theme-area">
-
             <button id="themeToggle" type="button">
                 🌙 Switch to Dark Mode
             </button>
-
         </div>
 
-
         <!-- INTRODUCTION -->
-
         <section id="introduction">
-
             <div class="card intro-card">
-
                 <h2>Welcome to Medicinal Plants Explorer</h2>
 
                 <p>
@@ -90,59 +68,41 @@
                     to identify plants through an uploaded image
                     or your webcam.
                 </p>
-
             </div>
-
         </section>
 
-
         <!-- PLANT OF THE DAY -->
-
         <section id="dailyPlant">
-
             <h2 class="section-title">
                 🌱 Plant of the Day
             </h2>
 
             <div class="card daily-card" id="plantOfTheDay">
-
                 <p>Discovering today's plant...</p>
-
             </div>
-
         </section>
 
-
         <!-- AI IDENTIFICATION -->
-
         <section id="aiIdentification">
-
             <h2 class="section-title">
                 🤖 AI Plant Identification
             </h2>
 
             <div class="card ai-card">
-
                 <h2>Teachable Machine AI</h2>
 
                 <p class="ai-description">
-
                     Upload a plant photograph or use your webcam.
                     Our trained Teachable Machine model will analyse
                     the image and predict the plant category.
-
                 </p>
-
 
                 <p id="modelStatus">
                     AI model is ready to load.
                 </p>
 
-
-                <!-- MODERN IMAGE UPLOAD -->
-
+                <!-- IMAGE UPLOAD -->
                 <div class="upload-area">
-
                     <div class="upload-icon">📸</div>
 
                     <h3>Upload Your Plant Photograph</h3>
@@ -165,16 +125,11 @@
                     <p class="upload-hint">
                         Supported formats: JPG, PNG and other images.
                     </p>
-
                 </div>
 
-
                 <!-- IMAGE PREVIEW -->
-
                 <div id="previewBox">
-
                     <h3>Selected Image</h3>
-
                     <br>
 
                     <img
@@ -188,14 +143,10 @@
                     <button id="remove" type="button">
                         Remove Image
                     </button>
-
                 </div>
 
-
                 <!-- WEBCAM -->
-
                 <div class="camera-section">
-
                     <h3>📸 Use Your Webcam</h3>
 
                     <p>
@@ -210,7 +161,6 @@
                     </button>
 
                     <div id="cameraBox">
-
                         <video
                             id="cameraVideo"
                             autoplay
@@ -226,13 +176,10 @@
                         <button id="stopCamera" type="button">
                             Close Camera
                         </button>
-
                     </div>
 
                     <canvas id="cameraCanvas"></canvas>
-
                 </div>
-
 
                 <br>
 
@@ -240,19 +187,13 @@
                     🔍 Identify Plant
                 </button>
 
-
                 <p id="categoryStatus" aria-live="polite"></p>
 
-
                 <div id="predictions"></div>
-
             </div>
-
         </section>
 
-
         <!-- PLANT INFORMATION -->
-
         <section id="informationSection">
 
             <h2 class="section-title">
@@ -262,24 +203,20 @@
             <div class="card">
 
                 <div id="information">
-
                     <p>
                         After identifying a plant, its botanical
                         information will appear here.
                     </p>
-
                 </div>
 
-
                 <!-- VOICE CONTROLS -->
-
                 <div class="voice-section">
 
                     <h3>🔊 Listen to Plant Information</h3>
 
                     <p>
-                        Let the website read the plant information
-                        aloud using your device's voice.
+                        The website can automatically read the
+                        plant information aloud after identification.
                     </p>
 
                     <div class="voice-controls">
@@ -306,7 +243,6 @@
 
                 </div>
 
-
                 <br>
 
                 <button id="copy" type="button">
@@ -316,12 +252,43 @@
                 <p id="copyStatus" aria-live="polite"></p>
 
             </div>
+        </section>
+
+        <!-- NEW: NEARBY NURSERIES -->
+        <section id="nearbyNurseries">
+
+            <h2 class="section-title">
+                🪴 Nearby Plant Nurseries
+            </h2>
+
+            <div class="card nursery-card">
+
+                <h3>Find Plant Nurseries Near You</h3>
+
+                <p>
+                    Discover nearby plant nurseries and garden shops.
+                    Allow location access to search for places around you.
+                </p>
+
+                <button id="findNurseries" type="button">
+                    📍 Find Nearby Nurseries
+                </button>
+
+                <p id="nurseryStatus" aria-live="polite"></p>
+
+                <div id="nurseryResults"></div>
+
+                <p class="nursery-note">
+                    Results depend on information available in
+                    OpenStreetMap. Please contact a nursery to
+                    confirm its opening hours and plant availability.
+                </p>
+
+            </div>
 
         </section>
 
-
         <!-- GAMES -->
-
         <section id="games">
 
             <h2 class="section-title">
@@ -329,7 +296,6 @@
             </h2>
 
             <div class="games-grid">
-
 
                 <div class="card game-card">
 
@@ -349,7 +315,6 @@
 
                 </div>
 
-
                 <div class="card game-card">
 
                     <div class="game-icon">🌳</div>
@@ -368,17 +333,13 @@
 
                 </div>
 
-
             </div>
 
         </section>
 
-
     </main>
 
-
     <!-- FOOTER -->
-
     <footer>
 
         <p>🌿 Medicinal Plants Explorer</p>
@@ -394,16 +355,12 @@
 
     </footer>
 
-
     <!-- JAVASCRIPT LIBRARIES -->
-
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
 
-    <script src="app.js?v=24"></script>
-
+    <script src="app.js?v=25"></script>
 
 </body>
-
 </html>
