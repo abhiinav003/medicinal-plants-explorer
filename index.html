@@ -1,213 +1,349 @@
-<!DOCTYPE html>  <html lang="en">  
-<head>  
-    <meta charset="UTF-8">  
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-    <title>Medicinal Plants Explorer</title>  
-    <meta name="theme-color" content="#f1f7f0">  
-    <meta name="description" content="Explore medicinal plants through an AI-powered plant identification model and botanical learning activities.">  
-    <link rel="stylesheet" href="style.css?v=26">  
-</head>  <body>  <div class="leaves-background">  
-    <span class="leaf">🍃</span>  
-    <span class="leaf">🌿</span>  
-    <span class="leaf">🍃</span>  
-    <span class="leaf">🌱</span>  
-    <span class="leaf">🍃</span>  
-</div>  
+<!DOCTYPE html>
+<html lang="en">
 
-<header>  
-    <div class="container">  
-        <h1>🌿 Medicinal Plants Explorer</h1>  
-        <p>Discover the fascinating world of medicinal plants through Artificial Intelligence.</p>  
-    </div>  
-</header>  
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<main class="container">  
+    <title>Medicinal Plants Explorer</title>
 
-    <div class="theme-area">  
-        <button id="themeToggle" type="button">🌙 Switch to Dark Mode</button>  
-    </div>  
+    <link rel="stylesheet" href="style.css?v=40">
+</head>
 
-    <section id="introduction">  
-        <div class="card intro-card">  
-            <h2>Welcome to Medicinal Plants Explorer</h2>  
-            <p>  
-                Plants have been an important part of human life for centuries.  
-                They provide food, shelter, useful natural materials and many  
-                substances studied in traditional and modern science.  
-            </p>  
-            <br>  
-            <p>  
-                This website allows you to explore different plants, learn their  
-                scientific names, characteristics, origins and interesting facts.  
-                You can also use our Teachable Machine AI model to identify plants  
-                through an uploaded image or your webcam.  
-            </p>  
-        </div>  
-    </section>  
+<body>
 
-    <section id="dailyPlant">  
-        <h2 class="section-title">🌱 Plant of the Day</h2>  
-        <div class="card daily-card" id="plantOfTheDay">  
-            <p>Discovering today's plant...</p>  
-        </div>  
-    </section>  
+    <!-- FLOATING LEAVES -->
+    <div class="leaves-background">
+        <span class="leaf">🍃</span>
+        <span class="leaf">🌿</span>
+        <span class="leaf">🍃</span>
+        <span class="leaf">🌱</span>
+        <span class="leaf">🍃</span>
+    </div>
 
-    <section id="aiIdentification">  
-        <h2 class="section-title">🤖 AI Plant Identification</h2>  
 
-        <div class="card ai-card">  
-            <h2>Teachable Machine AI</h2>  
+    <!-- HEADER -->
+    <header>
+        <div class="container">
 
-            <p class="ai-description">  
-                Upload a plant photograph or use your webcam.  
-                Our trained Teachable Machine model will analyse  
-                the image and predict the plant category.  
-            </p>  
+            <h1>🌿 Medicinal Plants Explorer</h1>
 
-            <p id="modelStatus">AI model is ready to load.</p>  
+            <p>Discover the fascinating world of medicinal plants</p>
 
-            <div class="upload-area">  
-                <div class="upload-icon">📸</div>  
-                <h3>Upload Your Plant Photograph</h3>  
-                <p>Choose a plant image from your gallery to identify it using AI.</p>  
+            <button id="themeToggle" type="button">
+                🌙 Dark Mode
+            </button>
 
-                <label for="file" class="upload-button">  
-                    🌿 Choose Plant Image  
-                </label>  
+        </div>
+    </header>
 
-                <input type="file" id="file" accept="image/*">  
 
-                <p class="upload-hint">  
-                    Supported formats: JPG, PNG and other images.  
-                </p>  
-            </div>  
+    <main class="container">
 
-            <div id="previewBox">  
-                <h3>Selected Image</h3>  
-                <br>  
-                <img id="preview" src="" alt="Selected plant preview">  
-                <br>  
-                <button id="remove" type="button">Remove Image</button>  
-            </div>  
+        <!-- INTRODUCTION -->
+        <section class="card intro-card">
 
-            <div class="camera-section">  
-                <h3>📸 Use Your Webcam</h3>  
-                <p>You can also capture a plant photograph directly using your device camera.</p>  
-                <br>  
+            <h2>Welcome to Medicinal Plants Explorer!</h2>
 
-                <button id="startCamera" type="button">Open Camera</button>  
+            <p>
+                Explore medicinal plants, discover their characteristics,
+                learn about their traditional uses and identify plants
+                using Artificial Intelligence.
+            </p>
 
-                <div id="cameraBox">  
-                    <video id="cameraVideo" autoplay playsinline></video>  
-                    <br>  
-                    <button id="capturePhoto" type="button">Capture Photo</button>  
-                    <button id="stopCamera" type="button">Close Camera</button>  
-                </div>  
+        </section>
 
-                <canvas id="cameraCanvas"></canvas>  
-            </div>  
 
-            <br>  
-            <button id="classify" type="button">🔍 Identify Plant</button>  
+        <!-- PLANT OF THE DAY -->
+        <section id="plantOfTheDay">
 
-            <p id="categoryStatus" aria-live="polite"></p>  
-            <div id="predictions"></div>  
-        </div>  
-    </section>  
+            <h2 class="section-title">🌞 Plant of the Day</h2>
 
-    <section id="informationSection">  
-        <h2 class="section-title">🌿 Plant Information</h2>  
+            <div class="card" id="dailyPlant"></div>
 
-        <div class="card">  
-            <div id="information">  
-                <p>After identifying a plant, its botanical information will appear here.</p>  
-            </div>  
+        </section>
 
-            <div class="voice-section">  
-                <h3>🔊 Listen to Plant Information</h3>  
-                <p>The website can automatically read the plant information aloud after identification.</p>  
 
-                <div class="voice-controls">  
-                    <button id="speakInformation" type="button">🔊 Listen</button>  
-                    <button id="pauseVoice" type="button">⏸️ Pause</button>  
-                    <button id="resumeVoice" type="button">▶️ Resume</button>  
-                    <button id="stopVoice" type="button">⏹️ Stop</button>  
-                </div>  
+        <!-- AI IDENTIFICATION -->
+        <section id="aiIdentification">
 
-                <p id="voiceStatus" aria-live="polite"></p>  
-            </div>  
+            <h2 class="section-title">🤖 AI Plant Identification</h2>
 
-            <br>  
-            <button id="copy" type="button">📋 Copy Plant Information</button>  
-            <p id="copyStatus" aria-live="polite"></p>  
-        </div>  
-    </section>  
+            <div class="card">
 
-    <!-- BUILT-IN NURSERY DIRECTORY -->  
-    <section id="nearbyNurseries">  
-        <h2 class="section-title">🪴 Nearby Plant Nurseries</h2>  
+                <p id="categoryStatus">
+                    Loading AI model...
+                </p>
 
-        <div class="card nursery-card">  
-            <h3>Explore Plant Nurseries in Begusarai</h3>  
+                <label for="file" class="upload-label">
+                    📷 Upload a Plant Image
+                </label>
 
-            <p>  
-                Discover selected plant nurseries and garden shops  
-                around Begusarai. Click the button below to view  
-                our built-in nursery directory.  
-            </p>  
+                <input
+                    type="file"
+                    id="file"
+                    accept="image/*"
+                >
 
-            <button id="findNurseries" type="button">  
-                🪴 Find Nurseries  
-            </button>  
+                <div id="previewBox" class="hidden">
 
-            <p id="nurseryStatus" aria-live="polite"></p>  
+                    <img
+                        id="preview"
+                        alt="Selected plant image"
+                    >
 
-            <div id="nurseryResults"></div>  
+                    <br>
 
-            <p class="nursery-note">  
-                These are directory listings. Addresses and availability  
-                may change, so please confirm the details before visiting.  
-            </p>  
-        </div>  
-    </section>  
+                    <button id="remove" type="button">
+                        ❌ Remove Image
+                    </button>
 
-    <section id="games">  
-        <h2 class="section-title">🎮 Explore and Learn</h2>  
+                </div>
 
-        <div class="games-grid">  
-            <div class="card game-card">  
-                <div class="game-icon">🧪</div>  
-                <h3>Plant Creation Lab</h3>  
-                <p>  
-                    Explore plant structures and learn about different  
-                    plant parts through an interactive activity.  
-                </p>  
-                <a href="plant_creation_lab.html">Play Now →</a>  
-            </div>  
 
-            <div class="card game-card">  
-                <div class="game-icon">🌳</div>  
-                <h3>Plant Rescue Mission</h3>  
-                <p>  
-                    Take part in an educational mission and discover  
-                    how plants grow and why they are important.  
-                </p>  
-                <a href="plant_rescue_mission.html">Play Now →</a>  
-            </div>  
-        </div>  
-    </section>  
+                <!-- CAMERA -->
+                <div class="camera-controls">
 
-</main>  
+                    <button id="startCamera" type="button">
+                        📸 Open Camera
+                    </button>
 
-<footer>  
-    <p>🌿 Medicinal Plants Explorer</p>  
-    <p>An educational project based on Artificial Intelligence and botanical learning.</p>  
-    <p>Designed for educational purposes.</p>  
-</footer>  
+                </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>  
-<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>  
-<script src="app.js?v=26"></script>
 
-</body>  
+                <div id="cameraBox" class="hidden">
+
+                    <video
+                        id="cameraVideo"
+                        autoplay
+                        playsinline
+                    ></video>
+
+                    <div class="camera-buttons">
+
+                        <button id="capturePhoto" type="button">
+                            📷 Capture Photo
+                        </button>
+
+                        <button id="stopCamera" type="button">
+                            Stop Camera
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <canvas id="cameraCanvas" class="hidden"></canvas>
+
+
+                <button id="classify" type="button" disabled>
+                    🔍 Identify Plant
+                </button>
+
+                <div id="predictions"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLANT INFORMATION -->
+        <section id="informationSection" class="hidden">
+
+            <h2 class="section-title">
+                🌱 Plant Information
+            </h2>
+
+            <div class="card">
+
+                <div id="information"></div>
+
+                <div class="voice-controls">
+
+                    <button id="speakInformation" type="button">
+                        🔊 Read Information
+                    </button>
+
+                    <button id="pauseVoice" type="button">
+                        ⏸ Pause
+                    </button>
+
+                    <button id="resumeVoice" type="button">
+                        ▶ Resume
+                    </button>
+
+                    <button id="stopVoice" type="button">
+                        ⏹ Stop
+                    </button>
+
+                </div>
+
+                <p id="voiceStatus" aria-live="polite"></p>
+
+                <button id="copy" type="button">
+                    📋 Copy Information
+                </button>
+
+                <p id="copyStatus" aria-live="polite"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- 40 HEALTH CONDITIONS -->
+        <section id="diseaseExplorer">
+
+            <h2 class="section-title">
+                🌿 Medicinal Plants Health Explorer
+            </h2>
+
+            <div class="card disease-card">
+
+                <h3>Explore 40 Common Health Conditions</h3>
+
+                <p>
+                    Search for a health condition and discover
+                    plants traditionally associated with it or
+                    studied in related scientific research.
+                </p>
+
+                <div class="disease-search-box">
+
+                    <input
+                        type="text"
+                        id="diseaseInput"
+                        placeholder="Search: cough, cold, acidity..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="searchDisease"
+                        type="button"
+                    >
+                        🔍 Search
+                    </button>
+
+                </div>
+
+                <div id="diseaseSuggestions"></div>
+
+                <div
+                    id="diseaseResults"
+                    aria-live="polite"
+                ></div>
+
+                <p class="disease-disclaimer">
+                    ⚠️ Educational information only. These plants
+                    are not guaranteed cures or substitutes for
+                    medical diagnosis or treatment. Some health
+                    conditions require professional medical care.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- NURSERIES -->
+        <section id="nearbyNurseries">
+
+            <h2 class="section-title">🪴 Nearby Nurseries</h2>
+
+            <div class="card nursery-card">
+
+                <h3>Explore Plant Nurseries</h3>
+
+                <p>
+                    Discover selected plant nurseries and garden shops.
+                    Click below to explore the nursery directory.
+                </p>
+
+                <button id="findNurseries" type="button">
+                    🪴 Find Nurseries
+                </button>
+
+                <p id="nurseryStatus" aria-live="polite"></p>
+
+                <div id="nurseryResults"></div>
+
+                <p class="nursery-note">
+                    Addresses and availability may change.
+                    Please confirm details before visiting.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- GAMES -->
+        <section id="games">
+
+            <h2 class="section-title">🎮 Explore Plant Games</h2>
+
+            <div class="card games-card">
+
+                <div class="game-item">
+
+                    <h3>🌱 Plant Creation Lab</h3>
+
+                    <p>
+                        Explore plant creation and learn about
+                        different plant characteristics.
+                    </p>
+
+                    <a href="plant_creation_lab.html">
+                        <button type="button">
+                            Play Plant Creation Lab
+                        </button>
+                    </a>
+
+                </div>
+
+                <hr>
+
+                <div class="game-item">
+
+                    <h3>🌿 Plant Rescue Mission</h3>
+
+                    <p>
+                        Test your knowledge and learn how to
+                        protect plants.
+                    </p>
+
+                    <a href="plant_rescue_mission.html">
+                        <button type="button">
+                            Play Plant Rescue Mission
+                        </button>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>🌿 Medicinal Plants Explorer</p>
+
+        <p>Learn about plants and biodiversity.</p>
+
+    </footer>
+
+
+    <!-- LIBRARIES -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script src="app.js?v=40"></script>
+
+</body>
 </html>
