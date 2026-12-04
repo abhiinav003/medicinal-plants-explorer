@@ -1,16 +1,24 @@
 /* =========================================
    MEDICINAL PLANTS EXPLORER
-   COMPLETE UPDATED APP.JS
+   COMPLETE APP.JS
 ========================================= */
 
 "use strict";
+
+
+/* =========================================
+   GLOBAL VARIABLES
+========================================= */
 
 const MODEL_URL =
 "https://teachablemachine.withgoogle.com/models/j0LiEqAHw/";
 
 let model = null;
+
 let selectedImage = null;
+
 let cameraStream = null;
+
 let speechUtterance = null;
 
 
@@ -410,23 +418,31 @@ facts: [
 const themeButton =
 document.getElementById("themeToggle");
 
+
 function setTheme(dark) {
 
     document.body.classList.toggle("dark", dark);
 
     if (themeButton) {
+
         themeButton.textContent = dark
             ? "☀️ Switch to Light Mode"
             : "🌙 Switch to Dark Mode";
+
     }
 
     localStorage.setItem(
         "plantTheme",
         dark ? "dark" : "light"
     );
+
 }
 
-setTheme(localStorage.getItem("plantTheme") === "dark");
+
+setTheme(
+    localStorage.getItem("plantTheme") === "dark"
+);
+
 
 if (themeButton) {
 
@@ -481,6 +497,7 @@ function showPlantOfTheDay() {
         <p>${plant.overview}</p>
 
     `;
+
 }
 
 showPlantOfTheDay();
@@ -517,6 +534,7 @@ function stopVoice() {
     if (voiceStatus) {
         voiceStatus.textContent = "Voice stopped.";
     }
+
 }
 
 
@@ -607,6 +625,7 @@ function speakInformation() {
     };
 
     window.speechSynthesis.speak(speechUtterance);
+
 }
 
 
@@ -716,6 +735,7 @@ async function loadModel() {
         throw error;
 
     }
+
 }
 
 
@@ -1394,8 +1414,8 @@ if (copyButton) {
 
 /* =========================================
    BUILT-IN NURSERY DIRECTORY
-   FIXED STARTING POINT: BRDAV
-   NO GPS
+   FIXED ORIGIN: BRDAV PUBLIC SCHOOL
+   NO GPS REQUIRED
 ========================================= */
 
 const findNurseriesButton =
@@ -1408,85 +1428,124 @@ const nurseryResults =
 document.getElementById("nurseryResults");
 
 
+/* Fixed Google Maps starting point */
+
 const FIXED_ORIGIN =
 "BRDAV Public School, Begusarai, Bihar";
 
+
+/* Built-in nursery listings */
 
 const NURSERIES = [
 
     {
         name: "Hari Om Nursery – Ship Gate",
+
         address: "Ship Gate, Township, NH-31",
-        mapSearch: "Hari Om Nursery Ship Gate Township NH 31 Begusarai Bihar 851117"
+
+        mapSearch:
+        "Hari Om Nursery Ship Gate Township NH 31 Begusarai Bihar 851117"
     },
 
     {
         name: "Hari Om Nursery – Makardahi",
+
         address: "Refinery Township Road, near Makardahi",
-        mapSearch: "Hari Om Nursery Refinery Township Road Makardahi Begusarai Bihar 851134"
+
+        mapSearch:
+        "Hari Om Nursery Refinery Township Road Makardahi Begusarai Bihar 851134"
     },
 
     {
         name: "Sumitra Nursery – Head Branch",
+
         address: "Mergang, near Barauni IOC Township",
-        mapSearch: "Sumitra Nursery Head Branch Mergang near Barauni IOC Township Begusarai Bihar"
+
+        mapSearch:
+        "Sumitra Nursery Head Branch Mergang near Barauni IOC Township Begusarai Bihar"
     },
 
     {
         name: "Sumitra Nursery – Singhaul Dih",
+
         address: "Singhaul Dih",
-        mapSearch: "Sumitra Nursery Singhaul Dih Begusarai Bihar 851134"
+
+        mapSearch:
+        "Sumitra Nursery Singhaul Dih Begusarai Bihar 851134"
     },
 
     {
         name: "Zen Garden",
+
         address: "Kapasiya",
-        mapSearch: "Zen Garden Kapasiya Begusarai Bihar"
+
+        mapSearch:
+        "Zen Garden Kapasiya Begusarai Bihar"
     }
 
 ];
 
 
+/* Display nursery cards */
+
 function displayNurseries() {
 
     if (!nurseryResults) {
-        console.error("Nursery results container not found.");
+
+        console.error(
+            "Nursery results container not found."
+        );
+
         return;
     }
 
     nurseryResults.innerHTML = "";
 
     if (nurseryStatus) {
+
         nurseryStatus.textContent =
             "Showing all 5 available nurseries.";
+
     }
 
     NURSERIES.forEach(function (nursery) {
 
-        const card = document.createElement("div");
+        const card =
+            document.createElement("div");
 
         card.className = "nursery-result";
 
 
-        const heading = document.createElement("h3");
+        const heading =
+            document.createElement("h3");
 
         heading.textContent =
             "🪴 " + nursery.name;
 
 
-        const address = document.createElement("p");
+        const address =
+            document.createElement("p");
 
         address.textContent =
             "📍 " + nursery.address;
 
 
-        const mapButton = document.createElement("a");
+        const mapButton =
+            document.createElement("a");
 
-        mapButton.href =
+
+        /* Fixed origin and selected destination */
+
+        const mapsURL =
             "https://www.google.com/maps/dir/?api=1" +
-            "&origin=" + encodeURIComponent(FIXED_ORIGIN) +
-            "&destination=" + encodeURIComponent(nursery.mapSearch) +
+            "&origin=" +
+            encodeURIComponent(FIXED_ORIGIN) +
+            "&destination=" +
+            encodeURIComponent(nursery.mapSearch) +
             "&travelmode=driving";
+
+
+        mapButton.href = mapsURL;
 
         mapButton.target = "_blank";
 
@@ -1508,6 +1567,8 @@ function displayNurseries() {
 
 }
 
+
+/* Find Nurseries button */
 
 if (findNurseriesButton) {
 
