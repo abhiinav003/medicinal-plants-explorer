@@ -1371,7 +1371,57 @@ function showDiseaseSuggestions() {
 
 
 /* =========================================
-   19. SHOW HEALTH RESULTS
+   19. INLINE PLANT INFORMATION
+   Displays details inside the health result
+========================================= */
+
+function renderInlinePlantInformation(plant, container) {
+
+    container.innerHTML = "";
+
+    const details = document.createElement("div");
+    details.className = "inline-plant-details";
+
+    const sections = [
+        ["🌿 Overview", plant.overview],
+        ["🔍 Characteristics", plant.characteristics],
+        ["🌍 Origin", plant.origin],
+        ["🌱 Traditional Uses", plant.uses],
+        ["💡 Interesting Facts", plant.facts]
+    ];
+
+    sections.forEach(([heading, description]) => {
+
+        const item = document.createElement("div");
+        item.className = "info-item";
+
+        const title = document.createElement("h3");
+        title.textContent = heading;
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = description;
+
+        item.appendChild(title);
+        item.appendChild(paragraph);
+
+        details.appendChild(item);
+
+    });
+
+    const disclaimer = document.createElement("p");
+    disclaimer.className = "plant-disclaimer";
+    disclaimer.textContent =
+        "Educational information only. Traditional uses do not establish that a plant can treat or cure a health condition.";
+
+    details.appendChild(disclaimer);
+
+    container.appendChild(details);
+
+}
+
+
+/* =========================================
+   20. SHOW HEALTH RESULTS
 ========================================= */
 
 function searchHealthCondition() {
@@ -1464,8 +1514,8 @@ function searchHealthCondition() {
             const scientific =
                 document.createElement("p");
 
-            scientific.innerHTML =
-                "<i>" + plant.scientific + "</i>";
+            scientific.textContent =
+                plant.scientific;
 
             const description =
                 document.createElement("p");
@@ -1487,17 +1537,45 @@ function searchHealthCondition() {
             detailsButton.textContent =
                 "View Plant Information";
 
+            const detailsContainer =
+                document.createElement("div");
+
             detailsButton.addEventListener("click", () => {
 
-                displayPlant(plant);
+                const alreadyOpen =
+                    !detailsContainer.classList.contains("hidden");
+
+                if (alreadyOpen) {
+
+                    detailsContainer.classList.add("hidden");
+
+                    detailsButton.textContent =
+                        "View Plant Information";
+
+                } else {
+
+                    renderInlinePlantInformation(
+                        plant,
+                        detailsContainer
+                    );
+
+                    detailsContainer.classList.remove("hidden");
+
+                    detailsButton.textContent =
+                        "Hide Plant Information";
+
+                }
 
             });
+
+            detailsContainer.className = "hidden";
 
             plantCard.appendChild(title);
             plantCard.appendChild(scientific);
             plantCard.appendChild(description);
             plantCard.appendChild(uses);
             plantCard.appendChild(detailsButton);
+            plantCard.appendChild(detailsContainer);
 
             resultCard.appendChild(plantCard);
 
@@ -1511,7 +1589,7 @@ function searchHealthCondition() {
 
 
 /* =========================================
-   20. CONNECT HEALTH SEARCH EVENTS
+   21. CONNECT HEALTH SEARCH EVENTS
 ========================================= */
 
 if (
@@ -1562,7 +1640,7 @@ if (
 
 
 /* =========================================
-   21. NURSERY DIRECTORY
+   22. NURSERY DIRECTORY
 ========================================= */
 
 const FIXED_ORIGIN =
@@ -1672,7 +1750,7 @@ $("findNurseries")?.addEventListener(
 
 
 /* =========================================
-   22. CLEANUP
+   23. CLEANUP
 ========================================= */
 
 window.addEventListener("beforeunload", () => {
@@ -1693,10 +1771,12 @@ window.addEventListener("beforeunload", () => {
 
 
 /* =========================================
-   23. INITIAL SETTINGS
+   24. INITIAL SETTINGS
 ========================================= */
 
-$("classify").disabled = true;
+if ($("classify")) {
+    $("classify").disabled = true;
+}
 
 console.log(
     "🌿 Medicinal Plants Explorer loaded successfully!"
