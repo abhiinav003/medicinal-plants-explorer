@@ -905,6 +905,7 @@ async function startCamera() {
         );
 
     }
+
 }
 
 
@@ -1398,8 +1399,10 @@ if (copyButton) {
 
 
 /* =========================================
-   NEARBY PLANT NURSERIES
-   OPENSTREETMAP + DEVICE LOCATION
+   BUILT-IN PLANT NURSERY DIRECTORY
+   NO GPS
+   NO LOCATION PERMISSION
+   NO OPENSTREETMAP
 ========================================= */
 
 const findNurseriesButton =
@@ -1412,427 +1415,109 @@ const nurseryResults =
 document.getElementById("nurseryResults");
 
 
-/* Calculate distance between two coordinates. */
+/* Five built-in nursery listings in Begusarai. */
 
-function calculateDistance(lat1, lon1, lat2, lon2) {
+const NURSERIES = [
 
-    const earthRadius = 6371;
+    {
+        name: "Hari Om Nursery – Ship Gate",
+        address: "Ship Gate, Township, NH-31, Begusarai, Bihar 851117",
+        mapSearch: "Hari Om Nursery Ship Gate Township NH 31 Begusarai Bihar 851117"
+    },
 
-    const toRadians = degrees =>
-        degrees * Math.PI / 180;
+    {
+        name: "Hari Om Nursery – Makardahi",
+        address: "Refinery Township Road, near Makardahi, Begusarai, Bihar 851134",
+        mapSearch: "Hari Om Nursery Refinery Township Road Makardahi Begusarai Bihar 851134"
+    },
 
-    const differenceLat =
-        toRadians(lat2 - lat1);
+    {
+        name: "Sumitra Nursery – Head Branch",
+        address: "Mergang, near Barauni IOC Township, Begusarai, Bihar 851101",
+        mapSearch: "Sumitra Nursery Head Branch Mergang near Barauni IOC Township Begusarai Bihar"
+    },
 
-    const differenceLon =
-        toRadians(lon2 - lon1);
+    {
+        name: "Sumitra Nursery – Singhaul Dih",
+        address: "Singhaul Dih, Begusarai, Bihar 851134",
+        mapSearch: "Sumitra Nursery Singhaul Dih Begusarai Bihar 851134"
+    },
 
-    const a =
-        Math.sin(differenceLat / 2) ** 2 +
-        Math.cos(toRadians(lat1)) *
-        Math.cos(toRadians(lat2)) *
-        Math.sin(differenceLon / 2) ** 2;
-
-    const c =
-        2 * Math.atan2(
-            Math.sqrt(a),
-            Math.sqrt(1 - a)
-        );
-
-    return earthRadius * c;
-
-}
-
-
-/* Escape text before adding OpenStreetMap data to HTML. */
-
-function escapeNurseryText(value) {
-
-    return String(value || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-
-}
-
-
-/* Get a usable coordinate from an OSM result. */
-
-function getNurseryCoordinates(place) {
-
-    if (
-        typeof place.lat === "number" &&
-        typeof place.lon === "number"
-    ) {
-
-        return {
-            lat: place.lat,
-            lon: place.lon
-        };
-
+    {
+        name: "Zen Garden",
+        address: "Kapasiya, Begusarai, Bihar",
+        mapSearch: "Zen Garden Kapasiya Begusarai Bihar"
     }
 
-    if (
-        place.center &&
-        typeof place.center.lat === "number" &&
-        typeof place.center.lon === "number"
-    ) {
+];
 
-        return {
-            lat: place.center.lat,
-            lon: place.center.lon
-        };
 
-    }
+/* Display all five built-in nurseries. */
 
-    return null;
+function displayNurseries() {
 
-}
-
-
-/* Build a readable address from available OSM tags. */
-
-function getNurseryAddress(tags) {
-
-    const parts = [];
-
-    const street =
-        tags["addr:street"] || "";
-
-    const houseNumber =
-        tags["addr:housenumber"] || "";
-
-    if (houseNumber || street) {
-        parts.push(
-            [houseNumber, street].filter(Boolean).join(" ")
-        );
-    }
-
-    if (tags["addr:suburb"]) {
-        parts.push(tags["addr:suburb"]);
-    }
-
-    if (tags["addr:city"]) {
-        parts.push(tags["addr:city"]);
-    } else if (tags["addr:town"]) {
-        parts.push(tags["addr:town"]);
-    }
-
-    if (tags["addr:postcode"]) {
-        parts.push(tags["addr:postcode"]);
-    }
-
-    return parts.length
-        ? parts.join(", ")
-        : "Address not available in map data";
-
-}
-
-
-/* Search nearby nurseries through OpenStreetMap Overpass. */
-
-async function searchNearbyNurseries(latitude, longitude) {
-
-    if (nurseryStatus) {
-        nurseryStatus.textContent =
-            "Searching for nearby plant nurseries...";
-    }
-
-    if (nurseryResults) {
-        nurseryResults.innerHTML = "";
-    }
-
-    const radius = 5000;
-
-    const query = `
-        [out:json][timeout:25];
-        (
-          node["shop"="garden"](around:${radius},${latitude},${longitude});
-          way["shop"="garden"](around:${radius},${latitude},${longitude});
-          relation["shop"="garden"](around:${radius},${latitude},${longitude});
-
-          node["garden_centre"="yes"](around:${radius},${latitude},${longitude});
-          way["garden_centre"="yes"](around:${radius},${latitude},${longitude});
-          relation["garden_centre"="yes"](around:${radius},${latitude},${longitude});
-
-          node["landuse"="plant_nursery"](around:${radius},${latitude},${longitude});
-          way["landuse"="plant_nursery"](around:${radius},${latitude},${longitude});
-          relation["landuse"="plant_nursery"](around:${radius},${latitude},${longitude});
-        );
-        out center tags;
-    `;
-
-    const endpoints = [
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter"
-    ];
-
-    let data = null;
-    let lastError = null;
-
-    for (const endpoint of endpoints) {
-
-        try {
-
-            const response = await fetch(endpoint, {
-                method: "POST",
-                headers: {
-                    "Content-Type":
-                        "application/x-www-form-urlencoded;charset=UTF-8"
-                },
-                body: "data=" + encodeURIComponent(query)
-            });
-
-            if (!response.ok) {
-                throw new Error("Map service returned an error.");
-            }
-
-            data = await response.json();
-
-            break;
-
-        } catch (error) {
-
-            lastError = error;
-
-        }
-
-    }
-
-    if (!data) {
-        throw lastError || new Error("Unable to contact map service.");
-    }
-
-    const places = (data.elements || [])
-        .map(place => {
-
-            const coordinates =
-                getNurseryCoordinates(place);
-
-            if (!coordinates) return null;
-
-            const tags = place.tags || {};
-
-            const name =
-                tags.name ||
-                tags.brand ||
-                tags.operator ||
-                "Plant nursery / garden shop";
-
-            const distance = calculateDistance(
-                latitude,
-                longitude,
-                coordinates.lat,
-                coordinates.lon
-            );
-
-            return {
-                name,
-                address: getNurseryAddress(tags),
-                distance,
-                latitude: coordinates.lat,
-                longitude: coordinates.lon
-            };
-
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.distance - b.distance);
-
-    /* Remove duplicate map entries. */
-
-    const uniquePlaces = [];
-    const seen = new Set();
-
-    places.forEach(place => {
-
-        const key =
-            place.name.toLowerCase() +
-            "_" +
-            place.latitude.toFixed(4) +
-            "_" +
-            place.longitude.toFixed(4);
-
-        if (!seen.has(key)) {
-
-            seen.add(key);
-            uniquePlaces.push(place);
-
-        }
-
-    });
-
-    displayNurseryResults(uniquePlaces);
-
-}
-
-
-/* Display nursery cards. */
-
-function displayNurseryResults(places) {
-
-    if (!nurseryResults || !nurseryStatus) return;
-
-    nurseryResults.innerHTML = "";
-
-    if (!places.length) {
-
-        nurseryStatus.textContent =
-            "No mapped plant nurseries were found within 5 km.";
-
-        nurseryResults.innerHTML = `
-
-            <p>
-                Try searching again later or check a map app
-                for additional nearby garden shops and nurseries.
-            </p>
-
-        `;
-
+    if (!nurseryResults) {
+        console.error("Nursery results container not found.");
         return;
     }
 
-    nurseryStatus.textContent =
-        `Found ${places.length} nearby nursery or garden shop result(s).`;
+    nurseryResults.innerHTML = "";
 
-    nurseryResults.innerHTML = places.map(place => {
+    if (nurseryStatus) {
+        nurseryStatus.textContent =
+            "Showing all 5 nurseries in the Begusarai directory.";
+    }
 
-        const safeName =
-            escapeNurseryText(place.name);
+    NURSERIES.forEach(function (nursery) {
 
-        const safeAddress =
-            escapeNurseryText(place.address);
+        const card = document.createElement("div");
 
-        const distance =
-            place.distance < 1
-                ? `${Math.round(place.distance * 1000)} m`
-                : `${place.distance.toFixed(1)} km`;
+        card.className = "nursery-result";
 
-        const directionsUrl =
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            "🪴 " + nursery.name;
+
+        const address = document.createElement("p");
+
+        address.textContent =
+            "📍 " + nursery.address;
+
+        const mapButton = document.createElement("a");
+
+        mapButton.href =
             "https://www.google.com/maps/dir/?api=1&destination=" +
-            encodeURIComponent(
-                `${place.latitude},${place.longitude}`
-            );
+            encodeURIComponent(nursery.mapSearch);
 
-        return `
+        mapButton.target = "_blank";
 
-            <div class="nursery-result">
+        mapButton.rel = "noopener noreferrer";
 
-                <h3>🌱 ${safeName}</h3>
+        mapButton.textContent =
+            "Get Directions";
 
-                <p>
-                    <strong>Distance:</strong>
-                    ${distance}
-                </p>
+        card.appendChild(heading);
 
-                <p>
-                    <strong>Address:</strong>
-                    ${safeAddress}
-                </p>
+        card.appendChild(address);
 
-                <a
-                    href="${directionsUrl}"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    Get Directions
-                </a>
+        card.appendChild(mapButton);
 
-            </div>
+        nurseryResults.appendChild(card);
 
-        `;
-
-    }).join("");
+    });
 
 }
 
 
-/* Button click: ask for location permission and search. */
+/* Find Nurseries button. */
 
 if (findNurseriesButton) {
 
-    findNurseriesButton.addEventListener("click", function () {
-
-        if (!navigator.geolocation) {
-
-            if (nurseryStatus) {
-                nurseryStatus.textContent =
-                    "Location services are not supported by this browser.";
-            }
-
-            return;
-        }
-
-        if (nurseryStatus) {
-            nurseryStatus.textContent =
-                "Requesting your location permission...";
-        }
-
-        if (nurseryResults) {
-            nurseryResults.innerHTML = "";
-        }
-
-        navigator.geolocation.getCurrentPosition(
-
-            async function (position) {
-
-                const latitude =
-                    position.coords.latitude;
-
-                const longitude =
-                    position.coords.longitude;
-
-                try {
-
-                    await searchNearbyNurseries(
-                        latitude,
-                        longitude
-                    );
-
-                } catch (error) {
-
-                    console.error(error);
-
-                    if (nurseryStatus) {
-                        nurseryStatus.textContent =
-                            "Could not load nursery results. Please try again later.";
-                    }
-
-                }
-
-            },
-
-            function (error) {
-
-                let message =
-                    "Unable to access your location.";
-
-                if (error.code === 1) {
-                    message =
-                        "Location permission was denied. Allow location access in your browser to find nearby nurseries.";
-                } else if (error.code === 2) {
-                    message =
-                        "Your location could not be determined. Please check your device location settings.";
-                } else if (error.code === 3) {
-                    message =
-                        "Location request timed out. Please try again.";
-                }
-
-                if (nurseryStatus) {
-                    nurseryStatus.textContent = message;
-                }
-
-            },
-
-            {
-                enableHighAccuracy: false,
-                timeout: 60000,
-                maximumAge: 600000
-            }
-
-        );
-
-    });
+    findNurseriesButton.addEventListener(
+        "click",
+        displayNurseries
+    );
 
 }
 
