@@ -13,6 +13,7 @@ let selectedImage = null;
 let cameraStream = null;
 let speechUtterance = null;
 
+
 /* =========================================
    PLANT DATABASE
 ========================================= */
@@ -1172,13 +1173,6 @@ function displayPlant(plant) {
         block: "start"
     });
 
-    /*
-       AUTOMATIC VOICE:
-       Start reading after the information is displayed.
-       Some browsers may block automatic speech, so the
-       manual Listen button remains available.
-    */
-
     if ("speechSynthesis" in window) {
 
         setTimeout(function () {
@@ -1399,10 +1393,9 @@ if (copyButton) {
 
 
 /* =========================================
-   BUILT-IN PLANT NURSERY DIRECTORY
+   BUILT-IN NURSERY DIRECTORY
+   FIXED STARTING POINT: BRDAV
    NO GPS
-   NO LOCATION PERMISSION
-   NO OPENSTREETMAP
 ========================================= */
 
 const findNurseriesButton =
@@ -1415,44 +1408,44 @@ const nurseryResults =
 document.getElementById("nurseryResults");
 
 
-/* Five built-in nursery listings in Begusarai. */
+const FIXED_ORIGIN =
+"BRDAV Public School, Begusarai, Bihar";
+
 
 const NURSERIES = [
 
     {
         name: "Hari Om Nursery – Ship Gate",
-        address: "Ship Gate, Township, NH-31, Begusarai, Bihar 851117",
+        address: "Ship Gate, Township, NH-31",
         mapSearch: "Hari Om Nursery Ship Gate Township NH 31 Begusarai Bihar 851117"
     },
 
     {
         name: "Hari Om Nursery – Makardahi",
-        address: "Refinery Township Road, near Makardahi, Begusarai, Bihar 851134",
+        address: "Refinery Township Road, near Makardahi",
         mapSearch: "Hari Om Nursery Refinery Township Road Makardahi Begusarai Bihar 851134"
     },
 
     {
         name: "Sumitra Nursery – Head Branch",
-        address: "Mergang, near Barauni IOC Township, Begusarai, Bihar 851101",
+        address: "Mergang, near Barauni IOC Township",
         mapSearch: "Sumitra Nursery Head Branch Mergang near Barauni IOC Township Begusarai Bihar"
     },
 
     {
         name: "Sumitra Nursery – Singhaul Dih",
-        address: "Singhaul Dih, Begusarai, Bihar 851134",
+        address: "Singhaul Dih",
         mapSearch: "Sumitra Nursery Singhaul Dih Begusarai Bihar 851134"
     },
 
     {
         name: "Zen Garden",
-        address: "Kapasiya, Begusarai, Bihar",
+        address: "Kapasiya",
         mapSearch: "Zen Garden Kapasiya Begusarai Bihar"
     }
 
 ];
 
-
-/* Display all five built-in nurseries. */
 
 function displayNurseries() {
 
@@ -1465,7 +1458,7 @@ function displayNurseries() {
 
     if (nurseryStatus) {
         nurseryStatus.textContent =
-            "Showing all 5 nurseries in the Begusarai directory.";
+            "Showing all 5 available nurseries.";
     }
 
     NURSERIES.forEach(function (nursery) {
@@ -1474,21 +1467,26 @@ function displayNurseries() {
 
         card.className = "nursery-result";
 
+
         const heading = document.createElement("h3");
 
         heading.textContent =
             "🪴 " + nursery.name;
+
 
         const address = document.createElement("p");
 
         address.textContent =
             "📍 " + nursery.address;
 
+
         const mapButton = document.createElement("a");
 
         mapButton.href =
-            "https://www.google.com/maps/dir/?api=1&destination=" +
-            encodeURIComponent(nursery.mapSearch);
+            "https://www.google.com/maps/dir/?api=1" +
+            "&origin=" + encodeURIComponent(FIXED_ORIGIN) +
+            "&destination=" + encodeURIComponent(nursery.mapSearch) +
+            "&travelmode=driving";
 
         mapButton.target = "_blank";
 
@@ -1496,6 +1494,7 @@ function displayNurseries() {
 
         mapButton.textContent =
             "Get Directions";
+
 
         card.appendChild(heading);
 
@@ -1509,8 +1508,6 @@ function displayNurseries() {
 
 }
 
-
-/* Find Nurseries button. */
 
 if (findNurseriesButton) {
 
