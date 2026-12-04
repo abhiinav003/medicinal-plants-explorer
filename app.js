@@ -1,1500 +1,1703 @@
 /* =========================================
-MEDICINAL PLANTS EXPLORER
-COMPLETE UPDATED APP.JS
+   MEDICINAL PLANTS EXPLORER
+   COMPLETE JAVASCRIPT
 ========================================= */
 
-"use strict";
+
+/* =========================================
+   1. SETTINGS
+========================================= */
+
+const $ = id => document.getElementById(id);
 
 const MODEL_URL =
 "https://teachablemachine.withgoogle.com/models/j0LiEqAHw/";
 
 let model = null;
-let selectedImage = null;
+let currentPlant = null;
+let currentImage = null;
 let cameraStream = null;
-let speechUtterance = null;
+
 
 /* =========================================
-PLANT DATABASE
+   2. PLANT DATABASE
 ========================================= */
 
 const PLANTS = [
 
 {
-name: "Mint",
-aliases: ["mint", "pudina"],
-scientific: "Mentha",
-emoji: "🌿",
-overview: "Mint is an aromatic herb widely used in food and traditional practices.",
-characteristics: "It has green leaves, a refreshing aroma and a spreading growth habit.",
-origin: "Mint species are native to different regions of Europe, Asia and Africa.",
-uses: [
-"Used as a flavouring ingredient in food and beverages.",
-"Commonly used to prepare chutneys and herbal drinks.",
-"Studied for its aromatic compounds."
-],
-facts: [
-"Mint belongs to the Lamiaceae family.",
-"It grows well in suitable moist conditions.",
-"Many varieties of mint exist."
-]
+name:"Tulsi",
+scientific:"Ocimum tenuiflorum",
+aliases:["holy basil"],
+emoji:"🌿",
+overview:"Tulsi, also known as Holy Basil, is an aromatic herb widely grown in India.",
+characteristics:"It has green or purple leaves, a pleasant aroma and small flowers arranged on spikes.",
+origin:"Indian subcontinent",
+uses:"Traditionally used in herbal preparations and commonly grown in home gardens.",
+facts:"Tulsi is often called the Queen of Herbs."
 },
 
 {
-name: "Turmeric",
-aliases: ["turmeric", "haldi"],
-scientific: "Curcuma longa",
-emoji: "🟡",
-overview: "Turmeric is a flowering plant known for its yellow-orange rhizome.",
-characteristics: "It has broad green leaves and underground rhizomes.",
-origin: "Native to the Indian subcontinent and Southeast Asia.",
-uses: [
-"Used as a spice and natural food colouring.",
-"Used in traditional cultural practices.",
-"Curcumin is one of its widely studied compounds."
-],
-facts: [
-"Turmeric belongs to the ginger family.",
-"Its rhizome is commonly dried and powdered.",
-"It is an important crop in India."
-]
+name:"Neem",
+scientific:"Azadirachta indica",
+aliases:[],
+emoji:"🌳",
+overview:"Neem is a well-known evergreen tree found widely across India.",
+characteristics:"It has a broad crown, compound leaves, small white flowers and olive-like fruits.",
+origin:"Indian subcontinent",
+uses:"Traditionally used in personal-care products, gardening and agricultural preparations.",
+facts:"Neem is sometimes called the Village Pharmacy."
 },
 
 {
-name: "Tulsi",
-aliases: ["tulsi", "holy basil"],
-scientific: "Ocimum tenuiflorum",
-emoji: "🌱",
-overview: "Tulsi is an aromatic plant widely respected in Indian traditions.",
-characteristics: "It has aromatic leaves and small flowers.",
-origin: "Native to the Indian subcontinent and Southeast Asia.",
-uses: [
-"Used in traditional Indian practices.",
-"Leaves are used in herbal preparations.",
-"Also grown as an ornamental and cultural plant."
-],
-facts: [
-"Tulsi belongs to the mint family.",
-"It attracts certain pollinating insects.",
-"Different varieties of Tulsi are grown."
-]
+name:"Aloe Vera",
+scientific:"Aloe barbadensis miller",
+aliases:["aloe"],
+emoji:"🪴",
+overview:"Aloe Vera is a succulent plant known for the clear gel found inside its thick leaves.",
+characteristics:"It has fleshy, pointed leaves arranged in a rosette.",
+origin:"Arabian Peninsula",
+uses:"Its gel is commonly used in cosmetic and personal-care products.",
+facts:"Aloe Vera stores water in its thick leaves."
 },
 
 {
-name: "Neem",
-aliases: ["neem"],
-scientific: "Azadirachta indica",
-emoji: "🌳",
-overview: "Neem is a well-known evergreen tree found widely in tropical regions.",
-characteristics: "It has compound leaves and a spreading crown.",
-origin: "Native to the Indian subcontinent.",
-uses: [
-"Traditionally used in several cultural practices.",
-"Neem extracts are studied for agricultural applications.",
-"Neem oil is used in some commercial products."
-],
-facts: [
-"Neem can tolerate dry conditions.",
-"It is an important shade tree.",
-"Different parts of the tree have been studied."
-]
+name:"Mint",
+scientific:"Mentha",
+aliases:["pudina"],
+emoji:"🌱",
+overview:"Mint is an aromatic herb widely used in cooking, beverages and traditional herbal preparations.",
+characteristics:"It has green, fragrant leaves and square stems.",
+origin:"Europe and Asia",
+uses:"Commonly used as a culinary herb and in refreshing drinks.",
+facts:"Mint belongs to the Lamiaceae family."
 },
 
 {
-name: "Garlic",
-aliases: ["garlic", "lahsun"],
-scientific: "Allium sativum",
-emoji: "🧄",
-overview: "Garlic is a bulb-forming plant commonly grown as a food crop.",
-characteristics: "It has narrow leaves and underground bulbs made of cloves.",
-origin: "Central Asia is commonly recognised as its origin.",
-uses: [
-"Used as a flavouring ingredient.",
-"An important ingredient in many cuisines.",
-"Its sulphur-containing compounds are studied by researchers."
-],
-facts: [
-"Garlic belongs to the Amaryllis family.",
-"Each bulb contains several cloves.",
-"It is propagated using individual cloves."
-]
+name:"Turmeric",
+scientific:"Curcuma longa",
+aliases:["haldi"],
+emoji:"🟠",
+overview:"Turmeric is a tropical plant whose underground rhizome is widely used as a spice.",
+characteristics:"It has broad green leaves and underground orange-yellow rhizomes.",
+origin:"Indian subcontinent and Southeast Asia",
+uses:"Used in cooking, traditional preparations and natural colouring.",
+facts:"Its yellow colour comes mainly from curcuminoids."
 },
 
 {
-name: "Curry Leaf",
-aliases: ["curry leaf", "curry leaves", "kadi patta"],
-scientific: "Murraya koenigii",
-emoji: "🍃",
-overview: "Curry leaf is an aromatic plant used in South Asian cooking.",
-characteristics: "It has small, shiny and aromatic leaflets.",
-origin: "Native to the Indian subcontinent.",
-uses: [
-"Used to flavour curries and other dishes.",
-"Commonly added during tempering.",
-"Also grown in home gardens."
-],
-facts: [
-"It belongs to the Rutaceae family.",
-"Its leaves have a distinctive aroma.",
-"It can grow into a small tree."
-]
+name:"Garlic",
+scientific:"Allium sativum",
+aliases:["lahsun"],
+emoji:"🧄",
+overview:"Garlic is a bulb-producing plant widely used around the world as a food ingredient.",
+characteristics:"It has narrow leaves and an underground bulb made up of several cloves.",
+origin:"Central Asia",
+uses:"Commonly used as a spice and flavouring ingredient.",
+facts:"Garlic belongs to the same plant family as onions."
 },
 
 {
-name: "Rosemary",
-aliases: ["rosemary"],
-scientific: "Salvia rosmarinus",
-emoji: "🌿",
-overview: "Rosemary is an aromatic evergreen shrub.",
-characteristics: "It has narrow, needle-like leaves.",
-origin: "Native to the Mediterranean region.",
-uses: [
-"Used as a culinary herb.",
-"Used in fragrance products.",
-"Its aromatic compounds are studied."
-],
-facts: [
-"Rosemary belongs to the mint family.",
-"It is adapted to Mediterranean climates.",
-"It can be grown as an ornamental shrub."
-]
+name:"Curry Leaf",
+scientific:"Murraya koenigii",
+aliases:["curry leaves","kadi patta"],
+emoji:"🍃",
+overview:"Curry Leaf is a small tropical tree whose aromatic leaves are widely used in Indian cooking.",
+characteristics:"It has compound leaves made up of several small leaflets.",
+origin:"Indian subcontinent",
+uses:"Its leaves are commonly used for seasoning dishes.",
+facts:"Curry leaves release their aroma when added to hot oil."
 },
 
 {
-name: "Lavender",
-aliases: ["lavender"],
-scientific: "Lavandula",
-emoji: "💜",
-overview: "Lavender is a flowering aromatic plant known for its fragrance.",
-characteristics: "It has narrow leaves and purple flower spikes in many varieties.",
-origin: "Native to regions around the Mediterranean.",
-uses: [
-"Used in perfumes and fragrance products.",
-"Used as an ornamental garden plant.",
-"Its essential oil is used in fragrance research."
-],
-facts: [
-"Lavender attracts pollinators.",
-"It belongs to the mint family.",
-"There are many lavender species."
-]
+name:"Rosemary",
+scientific:"Salvia rosmarinus",
+aliases:[],
+emoji:"🌿",
+overview:"Rosemary is an aromatic evergreen herb commonly used in cooking and gardening.",
+characteristics:"It has narrow, needle-like leaves and small flowers.",
+origin:"Mediterranean region",
+uses:"Used as a culinary herb and in fragrances.",
+facts:"Rosemary can grow as a small woody shrub."
 },
 
 {
-name: "Chamomile",
-aliases: ["chamomile"],
-scientific: "Matricaria chamomilla",
-emoji: "🌼",
-overview: "Chamomile is a flowering herb with daisy-like flowers.",
-characteristics: "It has small white petals surrounding a yellow centre.",
-origin: "Native to Europe and parts of western Asia.",
-uses: [
-"Flowers are used in herbal tea preparations.",
-"Used in fragrance and cosmetic products.",
-"Studied for its natural plant compounds."
-],
-facts: [
-"It belongs to the daisy family.",
-"Its flowers attract insects.",
-"It is an annual herb."
-]
+name:"Lavender",
+scientific:"Lavandula",
+aliases:[],
+emoji:"💜",
+overview:"Lavender is an aromatic flowering plant known for its purple flowers.",
+characteristics:"It has narrow grey-green leaves and clusters of purple flowers.",
+origin:"Mediterranean region",
+uses:"Commonly used in perfumes, fragrances and soaps.",
+facts:"Lavender attracts bees and butterflies."
 },
 
 {
-name: "Amla",
-aliases: ["amla", "aamla", "indian gooseberry"],
-scientific: "Phyllanthus emblica",
-emoji: "🟢",
-overview: "Amla is a fruit-bearing tree known for its green fruits.",
-characteristics: "It has small leaves arranged along branchlets and round fruits.",
-origin: "Native to tropical parts of Asia, including India.",
-uses: [
-"Fruits are used in food products.",
-"Used in traditional Indian preparations.",
-"It is known for its vitamin C content."
-],
-facts: [
-"Amla is also called Indian gooseberry.",
-"It is an important fruit crop.",
-"Its fruits have a sour and astringent taste."
-]
+name:"Chamomile",
+scientific:"Matricaria chamomilla",
+aliases:[],
+emoji:"🌼",
+overview:"Chamomile is a flowering herb known for its small daisy-like flowers.",
+characteristics:"It has delicate leaves, white petals and a yellow central flower head.",
+origin:"Europe and Western Asia",
+uses:"Traditionally used in herbal infusions and aromatic products.",
+facts:"Chamomile flowers look similar to small daisies."
 },
 
 {
-name: "Brahmi",
-aliases: ["brahmi"],
-scientific: "Bacopa monnieri",
-emoji: "🌱",
-overview: "Brahmi is a small creeping herb found in wet environments.",
-characteristics: "It has small succulent leaves and tiny flowers.",
-origin: "Found in tropical and subtropical regions.",
-uses: [
-"Known in traditional Indian botanical practices.",
-"Studied for its plant compounds.",
-"Sometimes grown in aquatic and moist gardens."
-],
-facts: [
-"It can grow in wet soil.",
-"It is a creeping plant.",
-"It belongs to the Plantaginaceae family."
-]
+name:"Amla",
+scientific:"Phyllanthus emblica",
+aliases:["indian gooseberry"],
+emoji:"🟢",
+overview:"Amla is a tree that produces greenish-yellow fruits with a sour taste.",
+characteristics:"It has small leaves and round greenish fruits.",
+origin:"Indian subcontinent",
+uses:"The fruit is widely used in food products, pickles and traditional preparations.",
+facts:"Amla fruit is naturally rich in vitamin C."
 },
 
 {
-name: "Moringa",
-aliases: ["moringa", "drumstick"],
-scientific: "Moringa oleifera",
-emoji: "🌳",
-overview: "Moringa is a fast-growing tree valued as a food plant.",
-characteristics: "It has compound leaves and long seed pods.",
-origin: "Native to the Indian subcontinent.",
-uses: [
-"Leaves are used as food.",
-"Seed pods are used in cooking.",
-"It is cultivated in tropical regions."
-],
-facts: [
-"It is also called the drumstick tree.",
-"Its leaves contain various nutrients.",
-"It can grow in dry tropical climates."
-]
+name:"Brahmi",
+scientific:"Bacopa monnieri",
+aliases:["water hyssop"],
+emoji:"🌱",
+overview:"Brahmi is a small creeping herb that commonly grows in wet environments.",
+characteristics:"It has small fleshy leaves and delicate flowers.",
+origin:"Indian subcontinent and other tropical regions",
+uses:"Traditionally included in herbal preparations.",
+facts:"Brahmi can grow near ponds."
 },
 
 {
-name: "Lemongrass",
-aliases: ["lemongrass", "lemon grass"],
-scientific: "Cymbopogon citratus",
-emoji: "🌾",
-overview: "Lemongrass is a tropical grass with a lemon-like fragrance.",
-characteristics: "It grows in clumps with long, narrow leaves.",
-origin: "Native to tropical regions of Asia.",
-uses: [
-"Used in food and beverages.",
-"Used in fragrance products.",
-"Contains aromatic essential oils."
-],
-facts: [
-"It belongs to the grass family.",
-"It is widely grown in tropical climates.",
-"Its leaves have a citrus-like aroma."
-]
+name:"Moringa",
+scientific:"Moringa oleifera",
+aliases:["drumstick tree","sahjan"],
+emoji:"🌳",
+overview:"Moringa is a fast-growing tree known for its nutritious leaves and long seed pods.",
+characteristics:"It has compound leaves, white flowers and long narrow pods.",
+origin:"Indian subcontinent",
+uses:"Its leaves and pods are commonly used as food.",
+facts:"Moringa is sometimes called the Drumstick Tree."
 },
 
 {
-name: "Eucalyptus",
-aliases: ["eucalyptus"],
-scientific: "Eucalyptus",
-emoji: "🌳",
-overview: "Eucalyptus is a large group of trees and shrubs.",
-characteristics: "Many species have aromatic leaves and peeling bark.",
-origin: "Most species are native to Australia.",
-uses: [
-"Some species are cultivated for timber.",
-"Leaves contain aromatic oils.",
-"Trees are used in landscaping and forestry."
-],
-facts: [
-"Many eucalyptus species grow rapidly.",
-"They are important in Australian ecosystems.",
-"Koalas feed on leaves of certain species."
-]
+name:"Lemongrass",
+scientific:"Cymbopogon citratus",
+aliases:["lemon grass"],
+emoji:"🌾",
+overview:"Lemongrass is a tropical grass known for its fresh lemon-like fragrance.",
+characteristics:"It grows in dense clumps with long narrow leaves.",
+origin:"South and Southeast Asia",
+uses:"Commonly used in herbal teas, cooking and fragrances.",
+facts:"Its leaves release a lemon-like scent."
 },
 
 {
-name: "Cinnamon",
-aliases: ["cinnamon", "dalchini"],
-scientific: "Cinnamomum verum",
-emoji: "🪵",
-overview: "Cinnamon is a spice obtained from the inner bark of certain trees.",
-characteristics: "Its dried bark forms fragrant brown sticks.",
-origin: "Ceylon cinnamon is native to Sri Lanka.",
-uses: [
-"Used as a spice in food.",
-"Used in baked products and beverages.",
-"It contains naturally occurring aromatic compounds."
-],
-facts: [
-"Cinnamon comes from tree bark.",
-"It is used in many cuisines.",
-"Different types of cinnamon exist."
-]
+name:"Eucalyptus",
+scientific:"Eucalyptus globulus",
+aliases:["nilgiri"],
+emoji:"🌳",
+overview:"Eucalyptus is a group of trees known for their aromatic leaves and tall growth.",
+characteristics:"Many species have long leaves and a characteristic fragrance.",
+origin:"Australia",
+uses:"Its wood is used in several industries and its aromatic oil in commercial products.",
+facts:"Many eucalyptus species are fast-growing evergreen trees."
 },
 
 {
-name: "Clove",
-aliases: ["clove", "cloves", "laung"],
-scientific: "Syzygium aromaticum",
-emoji: "🌺",
-overview: "Clove is an aromatic spice obtained from dried flower buds.",
-characteristics: "It has small reddish-brown nail-shaped dried buds.",
-origin: "Native to the Maluku Islands of Indonesia.",
-uses: [
-"Used as a culinary spice.",
-"Used in fragrance products.",
-"Contains the aromatic compound eugenol."
-],
-facts: [
-"Cloves are harvested before flowers open.",
-"They are dried before use.",
-"Clove trees are evergreen."
-]
+name:"Cinnamon",
+scientific:"Cinnamomum verum",
+aliases:["dalchini"],
+emoji:"🟤",
+overview:"Cinnamon is a spice obtained from the inner bark of certain trees.",
+characteristics:"It is an evergreen tree with aromatic leaves and bark.",
+origin:"Sri Lanka and South Asia",
+uses:"Widely used as a spice in food, desserts and beverages.",
+facts:"Cinnamon sticks are made from dried inner bark."
 },
 
 {
-name: "Hibiscus",
-aliases: ["hibiscus", "gudhal"],
-scientific: "Hibiscus rosa-sinensis",
-emoji: "🌺",
-overview: "Hibiscus is a flowering shrub known for its colourful flowers.",
-characteristics: "It has large flowers and glossy green leaves.",
-origin: "Its exact native origin is uncertain; it is widely cultivated in tropical regions.",
-uses: [
-"Commonly grown as an ornamental plant.",
-"Some hibiscus species are used in beverages.",
-"Flowers are used in cultural decorations."
-],
-facts: [
-"It attracts pollinators.",
-"It belongs to the mallow family.",
-"Flowers can be red, yellow, pink or other colours."
-]
+name:"Clove",
+scientific:"Syzygium aromaticum",
+aliases:["laung"],
+emoji:"🌸",
+overview:"Clove is an aromatic spice obtained from the dried flower buds of a tropical tree.",
+characteristics:"It has glossy leaves and small flower buds.",
+origin:"Maluku Islands, Indonesia",
+uses:"Used in cooking, fragrances and products containing clove oil.",
+facts:"Cloves are actually dried flower buds."
 },
 
 {
-name: "Gotu Kola",
-aliases: ["gotu kola", "centella"],
-scientific: "Centella asiatica",
-emoji: "🍀",
-overview: "Gotu Kola is a small creeping herb found in moist environments.",
-characteristics: "It has rounded leaves with scalloped edges.",
-origin: "Native to wetlands across parts of Asia.",
-uses: [
-"Known in traditional botanical practices.",
-"Studied for its plant compounds.",
-"Used in some cosmetic products."
-],
-facts: [
-"It grows in moist places.",
-"It is a creeping herb.",
-"It belongs to the Apiaceae family."
-]
+name:"Hibiscus",
+scientific:"Hibiscus rosa-sinensis",
+aliases:["china rose","gudhal"],
+emoji:"🌺",
+overview:"Hibiscus is a flowering shrub widely grown in tropical gardens.",
+characteristics:"It has broad green leaves and large colourful flowers.",
+origin:"Tropical Asia",
+uses:"Its flowers are used for decoration and in some personal-care preparations.",
+facts:"Hibiscus flowers attract butterflies."
 },
 
 {
-name: "Aloe Vera",
-aliases: ["aloe vera", "aloe"],
-scientific: "Aloe vera",
-emoji: "🌵",
-overview: "Aloe vera is a succulent plant with thick, fleshy leaves.",
-characteristics: "Its leaves contain a clear inner gel.",
-origin: "Its exact origin is uncertain, but it is associated with the Arabian Peninsula.",
-uses: [
-"Used in cosmetic and personal-care products.",
-"Gel is used as an ingredient in some products.",
-"It is grown as an ornamental succulent."
-],
-facts: [
-"It stores water in its leaves.",
-"It is adapted to dry conditions.",
-"It belongs to the Asphodelaceae family."
-]
+name:"Gotu Kola",
+scientific:"Centella asiatica",
+aliases:["mandukaparni"],
+emoji:"🍀",
+overview:"Gotu Kola is a small creeping herb commonly found in moist environments.",
+characteristics:"It has rounded fan-shaped leaves and small flowers.",
+origin:"Asia",
+uses:"Traditionally included in herbal preparations.",
+facts:"Gotu Kola spreads through creeping stems."
+},
+
+{
+name:"Ginger",
+scientific:"Zingiber officinale",
+aliases:["adrak"],
+emoji:"🫚",
+overview:"Ginger is an aromatic plant whose underground rhizome is widely used as a spice.",
+characteristics:"It has narrow leaves and a branching underground rhizome.",
+origin:"Southeast Asia",
+uses:"Commonly used in cooking and traditional herbal preparations.",
+facts:"The part commonly used is the underground rhizome."
+},
+
+{
+name:"Licorice",
+scientific:"Glycyrrhiza glabra",
+aliases:["mulethi"],
+emoji:"🌱",
+overview:"Licorice is a plant whose roots have a long history of use in traditional preparations.",
+characteristics:"It is a perennial herb with compound leaves and small flowers.",
+origin:"Europe and Asia",
+uses:"Its roots are used in flavouring and traditional preparations.",
+facts:"Licorice root contains a sweet compound called glycyrrhizin."
+},
+
+{
+name:"Fennel",
+scientific:"Foeniculum vulgare",
+aliases:["saunf"],
+emoji:"🌾",
+overview:"Fennel is an aromatic plant commonly grown for its seeds and leaves.",
+characteristics:"It has feathery leaves and yellow flowers.",
+origin:"Mediterranean region",
+uses:"Its seeds are commonly used as a culinary spice.",
+facts:"Fennel belongs to the carrot family."
+},
+
+{
+name:"Pomegranate",
+scientific:"Punica granatum",
+aliases:["anar"],
+emoji:"🍎",
+overview:"Pomegranate is a fruit-bearing shrub or small tree.",
+characteristics:"It has glossy leaves, colourful flowers and round fruits containing many seeds.",
+origin:"Iran and surrounding regions",
+uses:"Its fruits are widely eaten fresh and used in food products.",
+facts:"The edible seeds are surrounded by juicy red pulp."
 }
 
 ];
 
+
 /* =========================================
-LIGHT / DARK MODE
+   3. NORMALIZE SEARCH TEXT
 ========================================= */
 
-const themeButton =
-document.getElementById("themeToggle");
+function normalizeText(text) {
 
-function setTheme(dark) {
-
-document.body.classList.toggle("dark", dark);  
-
-if (themeButton) {  
-    themeButton.textContent = dark  
-        ? "☀️ Switch to Light Mode"  
-        : "🌙 Switch to Dark Mode";  
-}  
-
-localStorage.setItem(  
-    "plantTheme",  
-    dark ? "dark" : "light"  
-);
+    return String(text || "")
+        .toLowerCase()
+        .replace(/[_-]/g, " ")
+        .replace(/[^\w\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
 
 }
 
-setTheme(localStorage.getItem("plantTheme") === "dark");
 
-if (themeButton) {
+/* =========================================
+   4. FIND PLANT
+========================================= */
 
-themeButton.addEventListener("click", function () {  
+function findPlant(label) {
 
-    const isDark =  
-        document.body.classList.contains("dark");  
+    const value = normalizeText(label);
 
-    setTheme(!isDark);  
+    return PLANTS.find(plant => {
+
+        const names = [
+            plant.name,
+            plant.scientific,
+            ...plant.aliases
+        ];
+
+        return names.some(name => {
+
+            const normalized = normalizeText(name);
+
+            return value === normalized ||
+                value.includes(normalized) ||
+                normalized.includes(value);
+
+        });
+
+    });
+
+}
+
+
+/* =========================================
+   5. LIGHT AND DARK MODE
+========================================= */
+
+const themeToggle = $("themeToggle");
+
+function applyTheme(theme) {
+
+    document.body.classList.toggle(
+        "dark",
+        theme === "dark"
+    );
+
+    if (themeToggle) {
+
+        themeToggle.textContent =
+            theme === "dark"
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+
+    }
+
+    localStorage.setItem("plantTheme", theme);
+
+}
+
+applyTheme(
+    localStorage.getItem("plantTheme") || "light"
+);
+
+themeToggle?.addEventListener("click", () => {
+
+    const newTheme =
+        document.body.classList.contains("dark")
+        ? "light"
+        : "dark";
+
+    applyTheme(newTheme);
 
 });
 
-}
 
 /* =========================================
-PLANT OF THE DAY
+   6. PLANT OF THE DAY
 ========================================= */
 
 function showPlantOfTheDay() {
 
-const element =  
-    document.getElementById("plantOfTheDay");  
+    const dailyPlant = $("dailyPlant");
 
-if (!element) return;  
+    if (!dailyPlant) return;
 
-const now = new Date();  
+    const start = new Date(
+        new Date().getFullYear(), 0, 0
+    );
 
-const start =  
-    new Date(now.getFullYear(), 0, 0);  
+    const day = Math.floor(
+        (new Date() - start) / 86400000
+    );
 
-const day = Math.floor(  
-    (now - start) / (1000 * 60 * 60 * 24)  
-);  
+    const plant = PLANTS[day % PLANTS.length];
 
-const plant =  
-    PLANTS[day % PLANTS.length];  
+    dailyPlant.innerHTML = `
 
-element.innerHTML = `  
+        <div class="daily-plant-content">
 
-    <div class="daily-icon">  
-        ${plant.emoji}  
-    </div>  
+            <div class="daily-plant-emoji">
+                ${plant.emoji}
+            </div>
 
-    <h3>${plant.name}</h3>  
+            <h3>${plant.name}</h3>
 
-    <p>  
-        <strong>Scientific Name:</strong>  
-        ${plant.scientific}  
-    </p>  
+            <p><i>${plant.scientific}</i></p>
 
-    <p>${plant.overview}</p>  
+            <p>${plant.overview}</p>
 
-`;
+            <p>
+                <strong>Did you know?</strong>
+                ${plant.facts}
+            </p>
+
+        </div>
+
+    `;
 
 }
 
 showPlantOfTheDay();
 
-/* =========================================
-VOICE NARRATION
-========================================= */
-
-const speakButton =
-document.getElementById("speakInformation");
-
-const pauseButton =
-document.getElementById("pauseVoice");
-
-const resumeButton =
-document.getElementById("resumeVoice");
-
-const stopButton =
-document.getElementById("stopVoice");
-
-const voiceStatus =
-document.getElementById("voiceStatus");
-
-function stopVoice() {
-
-if ("speechSynthesis" in window) {  
-    window.speechSynthesis.cancel();  
-}  
-
-speechUtterance = null;  
-
-if (voiceStatus) {  
-    voiceStatus.textContent = "Voice stopped.";  
-}
-
-}
-
-function speakInformation() {
-
-const information =  
-    document.getElementById("information");  
-
-if (!information || !information.innerText.trim()) {  
-
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "No plant information is available to read.";  
-    }  
-
-    return;  
-}  
-
-if (!("speechSynthesis" in window)) {  
-
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "Voice narration is not supported by this browser.";  
-    }  
-
-    return;  
-}  
-
-window.speechSynthesis.cancel();  
-
-const textToRead =  
-    information.innerText  
-        .replace(/\s+/g, " ")  
-        .trim();  
-
-speechUtterance =  
-    new SpeechSynthesisUtterance(textToRead);  
-
-speechUtterance.lang = "en-IN";  
-speechUtterance.rate = 0.9;  
-speechUtterance.pitch = 1;  
-speechUtterance.volume = 1;  
-
-const voices =  
-    window.speechSynthesis.getVoices();  
-
-const preferredVoice =  
-    voices.find(voice =>  
-        voice.lang.toLowerCase() === "en-in"  
-    ) ||  
-    voices.find(voice =>  
-        voice.lang.toLowerCase().startsWith("en")  
-    );  
-
-if (preferredVoice) {  
-    speechUtterance.voice = preferredVoice;  
-}  
-
-speechUtterance.onstart = function () {  
-
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "🔊 Reading plant information...";  
-    }  
-
-};  
-
-speechUtterance.onend = function () {  
-
-    if (voiceStatus) {  
-        voiceStatus.textContent =  
-            "✅ Finished reading plant information.";  
-    }  
-
-};  
-
-speechUtterance.onerror = function (event) {  
-
-    if (voiceStatus) {  
-
-        voiceStatus.textContent =  
-            event.error === "canceled"  
-                ? "Voice stopped."  
-                : "Unable to play the voice. Please try again.";  
-
-    }  
-
-};  
-
-window.speechSynthesis.speak(speechUtterance);
-
-}
-
-if (speakButton) {
-
-speakButton.addEventListener(  
-    "click",  
-    speakInformation  
-);
-
-}
-
-if (pauseButton) {
-
-pauseButton.addEventListener("click", function () {  
-
-    if (  
-        "speechSynthesis" in window &&  
-        window.speechSynthesis.speaking  
-    ) {  
-
-        window.speechSynthesis.pause();  
-
-        if (voiceStatus) {  
-            voiceStatus.textContent = "⏸️ Voice paused.";  
-        }  
-
-    }  
-
-});
-
-}
-
-if (resumeButton) {
-
-resumeButton.addEventListener("click", function () {  
-
-    if (  
-        "speechSynthesis" in window &&  
-        window.speechSynthesis.paused  
-    ) {  
-
-        window.speechSynthesis.resume();  
-
-        if (voiceStatus) {  
-            voiceStatus.textContent =  
-                "▶️ Continuing narration...";  
-        }  
-
-    }  
-
-});
-
-}
-
-if (stopButton) {
-
-stopButton.addEventListener(  
-    "click",  
-    stopVoice  
-);
-
-}
 
 /* =========================================
-LOAD TEACHABLE MACHINE MODEL
-========================================= */
-
-async function loadModel() {
-
-if (model) return model;  
-
-const status =  
-    document.getElementById("modelStatus");  
-
-try {  
-
-    if (status) {  
-        status.textContent = "Loading AI model...";  
-    }  
-
-    model = await tmImage.load(  
-        MODEL_URL + "model.json",  
-        MODEL_URL + "metadata.json"  
-    );  
-
-    if (status) {  
-        status.textContent =  
-            "AI model loaded successfully!";  
-    }  
-
-    return model;  
-
-} catch (error) {  
-
-    console.error(error);  
-
-    if (status) {  
-        status.textContent =  
-            "Unable to load AI model. Check your internet connection.";  
-    }  
-
-    throw error;  
-
-}
-
-}
-
-/* =========================================
-IMAGE UPLOAD
-========================================= */
-
-const fileInput =
-document.getElementById("file");
-
-const preview =
-document.getElementById("preview");
-
-const previewBox =
-document.getElementById("previewBox");
-
-if (fileInput) {
-
-fileInput.addEventListener("change", function (event) {  
-
-    const file = event.target.files[0];  
-
-    if (!file) return;  
-
-    if (!file.type.startsWith("image/")) {  
-
-        alert("Please select an image file.");  
-
-        fileInput.value = "";  
-
-        return;  
-    }  
-
-    const reader = new FileReader();  
-
-    reader.onload = function (e) {  
-
-        const image = new Image();  
-
-        image.onload = function () {  
-
-            selectedImage = image;  
-
-            if (preview) {  
-                preview.src = e.target.result;  
-            }  
-
-            if (previewBox) {  
-                previewBox.style.display = "block";  
-            }  
-
-        };  
-
-        image.onerror = function () {  
-
-            alert("Unable to open this image. Please choose another.");  
-
-        };  
-
-        image.src = e.target.result;  
-
-    };  
-
-    reader.readAsDataURL(file);  
-
-    stopCamera();  
-
-});
-
-}
-
-/* =========================================
-REMOVE SELECTED IMAGE
-========================================= */
-
-const removeButton =
-document.getElementById("remove");
-
-if (removeButton) {
-
-removeButton.addEventListener("click", function () {  
-
-    selectedImage = null;  
-
-    stopVoice();  
-
-    if (preview) {  
-        preview.src = "";  
-    }  
-
-    if (previewBox) {  
-        previewBox.style.display = "none";  
-    }  
-
-    if (fileInput) {  
-        fileInput.value = "";  
-    }  
-
-    const predictions =  
-        document.getElementById("predictions");  
-
-    if (predictions) {  
-        predictions.innerHTML = "";  
-    }  
-
-    const informationSection =  
-        document.getElementById("informationSection");  
-
-    if (informationSection) {  
-        informationSection.style.display = "none";  
-    }  
-
-    const categoryStatus =  
-        document.getElementById("categoryStatus");  
-
-    if (categoryStatus) {  
-        categoryStatus.textContent = "";  
-    }  
-
-});
-
-}
-
-/* =========================================
-WEBCAM
-========================================= */
-
-const startCameraButton =
-document.getElementById("startCamera");
-
-const cameraBox =
-document.getElementById("cameraBox");
-
-const cameraVideo =
-document.getElementById("cameraVideo");
-
-const cameraCanvas =
-document.getElementById("cameraCanvas");
-
-const captureButton =
-document.getElementById("capturePhoto");
-
-const stopCameraButton =
-document.getElementById("stopCamera");
-
-async function startCamera() {
-
-try {  
-
-    if (  
-        !navigator.mediaDevices ||  
-        !navigator.mediaDevices.getUserMedia  
-    ) {  
-
-        alert("Your browser does not support webcam access.");  
-
-        return;  
-    }  
-
-    cameraStream =  
-        await navigator.mediaDevices.getUserMedia({  
-
-            video: {  
-                facingMode: "environment"  
-            },  
-
-            audio: false  
-
-        });  
-
-    cameraVideo.srcObject = cameraStream;  
-
-    await cameraVideo.play();  
-
-    cameraBox.style.display = "block";  
-
-} catch (error) {  
-
-    console.error(error);  
-
-    alert(  
-        "Camera could not be opened. Please allow camera permission."  
-    );  
-
-}
-
-}
-
-function stopCamera() {
-
-if (cameraStream) {  
-
-    cameraStream.getTracks().forEach(track => {  
-        track.stop();  
-    });  
-
-    cameraStream = null;  
-
-}  
-
-if (cameraVideo) {  
-    cameraVideo.srcObject = null;  
-}  
-
-if (cameraBox) {  
-    cameraBox.style.display = "none";  
-}
-
-}
-
-if (startCameraButton) {
-
-startCameraButton.addEventListener(  
-    "click",  
-    startCamera  
-);
-
-}
-
-if (stopCameraButton) {
-
-stopCameraButton.addEventListener(  
-    "click",  
-    stopCamera  
-);
-
-}
-
-if (captureButton) {
-
-captureButton.addEventListener("click", function () {  
-
-    if (!cameraVideo || !cameraCanvas) return;  
-
-    const width = cameraVideo.videoWidth;  
-    const height = cameraVideo.videoHeight;  
-
-    if (!width || !height) {  
-
-        alert("Camera is not ready yet.");  
-
-        return;  
-    }  
-
-    cameraCanvas.width = width;  
-    cameraCanvas.height = height;  
-
-    const context =  
-        cameraCanvas.getContext("2d");  
-
-    context.drawImage(  
-        cameraVideo,  
-        0,  
-        0,  
-        width,  
-        height  
-    );  
-
-    const imageData =  
-        cameraCanvas.toDataURL("image/png");  
-
-    const image = new Image();  
-
-    image.onload = function () {  
-
-        selectedImage = image;  
-
-        if (preview) {  
-            preview.src = imageData;  
-        }  
-
-        if (previewBox) {  
-            previewBox.style.display = "block";  
-        }  
-
-    };  
-
-    image.src = imageData;  
-
-    stopCamera();  
-
-});
-
-}
-
-/* =========================================
-MATCH AI CLASS WITH PLANT
-========================================= */
-
-function normalize(text) {
-
-return String(text)  
-    .toLowerCase()  
-    .replace(/[^a-z0-9]/g, "");
-
-}
-
-function findPlant(className) {
-
-const target = normalize(className);  
-
-const exactMatch = PLANTS.find(plant => {  
-
-    const names = [  
-        plant.name,  
-        plant.scientific,  
-        ...plant.aliases  
-    ];  
-
-    return names.some(name =>  
-        normalize(name) === target  
-    );  
-
-});  
-
-if (exactMatch) return exactMatch;  
-
-return PLANTS.find(plant => {  
-
-    const names = [  
-        plant.name,  
-        plant.scientific,  
-        ...plant.aliases  
-    ];  
-
-    return names.some(name => {  
-
-        const normalizedName = normalize(name);  
-
-        return normalizedName.length >= 5 &&  
-            target.length >= 5 &&  
-            (  
-                target.includes(normalizedName) ||  
-                normalizedName.includes(target)  
-            );  
-
-    });  
-
-});
-
-}
-
-/* =========================================
-DISPLAY PLANT INFORMATION
+   7. DISPLAY PLANT INFORMATION
 ========================================= */
 
 function displayPlant(plant) {
 
-const section =  
-    document.getElementById("informationSection");  
+    if (!plant) return;
 
-const information =  
-    document.getElementById("information");  
+    currentPlant = plant;
 
-if (!section || !information) return;  
+    const informationSection =
+        $("informationSection");
 
-if ("speechSynthesis" in window) {  
-    window.speechSynthesis.cancel();  
-}  
+    const information =
+        $("information");
 
-speechUtterance = null;  
+    if (!information) return;
 
-if (voiceStatus) {  
-    voiceStatus.textContent = "";  
-}  
+    informationSection?.classList.remove("hidden");
 
-if (!plant) {  
+    information.innerHTML = `
 
-    section.style.display = "block";  
+        <div class="plant-information">
 
-    information.innerHTML = `  
+            <div class="plant-heading">
 
-        <h2>Plant Information</h2>  
+                <span class="plant-emoji">
+                    ${plant.emoji}
+                </span>
 
-        <p>  
-            No matching plant information was found.  
-            Please check the Teachable Machine class labels.  
-        </p>  
+                <div>
+                    <h2>${plant.name}</h2>
+                    <p><i>${plant.scientific}</i></p>
+                </div>
 
-    `;  
+            </div>
 
-    section.scrollIntoView({  
-        behavior: "smooth",  
-        block: "start"  
-    });  
+            <div class="info-item">
+                <h3>🌿 Overview</h3>
+                <p>${plant.overview}</p>
+            </div>
 
-    return;  
-}  
+            <div class="info-item">
+                <h3>🔍 Characteristics</h3>
+                <p>${plant.characteristics}</p>
+            </div>
 
-information.innerHTML = `  
+            <div class="info-item">
+                <h3>🌍 Origin</h3>
+                <p>${plant.origin}</p>
+            </div>
 
-    <h2>${plant.emoji} ${plant.name}</h2>  
+            <div class="info-item">
+                <h3>🌱 Traditional Uses</h3>
+                <p>${plant.uses}</p>
+            </div>
 
-    <h3>Scientific Name</h3>  
+            <div class="info-item">
+                <h3>💡 Interesting Facts</h3>
+                <p>${plant.facts}</p>
+            </div>
 
-    <p><em>${plant.scientific}</em></p>  
+            <p class="plant-disclaimer">
+                Educational information only. Traditional uses
+                do not establish that a plant can treat or cure
+                a health condition.
+            </p>
 
-    <h3>Overview</h3>  
+        </div>
 
-    <p>${plant.overview}</p>  
+    `;
 
-    <h3>Characteristics</h3>  
-
-    <p>${plant.characteristics}</p>  
-
-    <h3>Origin</h3>  
-
-    <p>${plant.origin}</p>  
-
-    <h3>Traditional and Common Uses</h3>  
-
-    <ul>  
-        ${plant.uses.map(use =>  
-            `<li>${use}</li>`  
-        ).join("")}  
-    </ul>  
-
-    <h3>Interesting Facts</h3>  
-
-    <ul>  
-        ${plant.facts.map(fact =>  
-            `<li>${fact}</li>`  
-        ).join("")}  
-    </ul>  
-
-    <div class="info-note">  
-
-        <strong>Educational Note:</strong>  
-
-        This information is provided for botanical  
-        learning. It is not medical advice or a  
-        recommendation to use plants for treating  
-        health conditions.  
-
-    </div>  
-
-`;  
-
-section.style.display = "block";  
-
-section.scrollIntoView({  
-    behavior: "smooth",  
-    block: "start"  
-});  
-
-/*  
-   AUTOMATIC VOICE:  
-   Start reading after the information is displayed.  
-   Some browsers may block automatic speech, so the  
-   manual Listen button remains available.  
-*/  
-
-if ("speechSynthesis" in window) {  
-
-    setTimeout(function () {  
-
-        speakInformation();  
-
-    }, 500);  
+    informationSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 
 }
 
-}
 
 /* =========================================
-AI CLASSIFICATION
+   8. VOICE NARRATION
 ========================================= */
 
-const classifyButton =
-document.getElementById("classify");
+function speakPlantInformation() {
 
-if (classifyButton) {
+    if (!currentPlant) return;
 
-classifyButton.addEventListener("click", async function () {  
+    if (!("speechSynthesis" in window)) {
 
-    const status =  
-        document.getElementById("categoryStatus");  
+        if ($("voiceStatus")) {
+            $("voiceStatus").textContent =
+                "Voice narration is not supported.";
+        }
 
-    const predictionArea =  
-        document.getElementById("predictions");  
+        return;
 
-    if (!selectedImage) {  
+    }
 
-        alert(  
-            "Please upload an image or capture a photo first."  
-        );  
+    speechSynthesis.cancel();
 
-        return;  
-    }  
+    const text = `
+        ${currentPlant.name}.
+        Scientific name: ${currentPlant.scientific}.
+        Overview: ${currentPlant.overview}.
+        Characteristics: ${currentPlant.characteristics}.
+        Origin: ${currentPlant.origin}.
+        Traditional uses: ${currentPlant.uses}.
+        Interesting facts: ${currentPlant.facts}.
+    `;
 
-    try {  
+    const utterance =
+        new SpeechSynthesisUtterance(text);
 
-        classifyButton.disabled = true;  
+    utterance.lang = "en-IN";
+    utterance.rate = 0.9;
 
-        if (status) {  
-            status.textContent =  
-                "Analysing your plant image...";  
-        }  
+    utterance.onstart = () => {
 
-        if (predictionArea) {  
-            predictionArea.innerHTML = "";  
-        }  
+        if ($("voiceStatus")) {
+            $("voiceStatus").textContent =
+                "🔊 Reading information...";
+        }
 
-        const ai = await loadModel();  
+    };
 
-        const results =  
-            await ai.predict(selectedImage);  
+    utterance.onend = () => {
 
-        results.sort(  
-            (a, b) => b.probability - a.probability  
-        );  
+        if ($("voiceStatus")) {
+            $("voiceStatus").textContent =
+                "Narration completed.";
+        }
 
-        if (!results.length) {  
+    };
 
-            throw new Error("No predictions returned.");  
+    speechSynthesis.speak(utterance);
 
-        }  
+}
 
-        const best = results[0];  
+$("speakInformation")?.addEventListener(
+    "click",
+    speakPlantInformation
+);
 
-        const confidence =  
-            best.probability * 100;  
+$("pauseVoice")?.addEventListener("click", () => {
 
-        if (predictionArea) {  
-
-            predictionArea.innerHTML = `  
-
-                <h3>AI Predictions</h3>  
-
-                ${results.map(result => {  
-
-                    const percent =  
-                        (result.probability * 100).toFixed(1);  
-
-                    return `  
-
-                        <div class="prediction-item">  
-
-                            <strong>  
-                                ${result.className}  
-                            </strong>  
-
-                            <span style="float:right">  
-                                ${percent}%  
-                            </span>  
-
-                            <div class="prediction-bar">  
-
-                                <div  
-                                    class="prediction-fill"  
-                                    style="width:${percent}%">  
-                                </div>  
-
-                            </div>  
-
-                        </div>  
-
-                    `;  
-
-                }).join("")}  
-
-            `;  
-
-        }  
-
-        if (confidence < 50) {  
-
-            if (status) {  
-
-                status.textContent =  
-                    "The AI is uncertain. Please try a clearer plant image.";  
-
-            }  
-
-            displayPlant(null);  
-
-            return;  
-        }  
-
-        if (status) {  
-
-            status.textContent =  
-                "Identification result: " + best.className;  
-
-        }  
-
-        const plant =  
-            findPlant(best.className);  
-
-        displayPlant(plant);  
-
-    } catch (error) {  
-
-        console.error(error);  
-
-        if (status) {  
-
-            status.textContent =  
-                "Identification failed. Please try again.";  
-
-        }  
-
-    } finally {  
-
-        classifyButton.disabled = false;  
-
-    }  
+    if ("speechSynthesis" in window) {
+        speechSynthesis.pause();
+    }
 
 });
 
-}
+$("resumeVoice")?.addEventListener("click", () => {
 
-/* =========================================
-COPY PLANT INFORMATION
-========================================= */
-
-const copyButton =
-document.getElementById("copy");
-
-if (copyButton) {
-
-copyButton.addEventListener("click", async function () {  
-
-    const information =  
-        document.getElementById("information");  
-
-    const copyStatus =  
-        document.getElementById("copyStatus");  
-
-    if (  
-        !information ||  
-        !information.innerText.trim()  
-    ) {  
-
-        return;  
-
-    }  
-
-    try {  
-
-        await navigator.clipboard.writeText(  
-            information.innerText  
-        );  
-
-        if (copyStatus) {  
-
-            copyStatus.textContent =  
-                "Plant information copied successfully!";  
-
-        }  
-
-    } catch (error) {  
-
-        if (copyStatus) {  
-
-            copyStatus.textContent =  
-                "Copy is not available in this browser.";  
-
-        }  
-
-    }  
+    if ("speechSynthesis" in window) {
+        speechSynthesis.resume();
+    }
 
 });
 
-}
+$("stopVoice")?.addEventListener("click", () => {
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    if ($("voiceStatus")) {
+        $("voiceStatus").textContent =
+            "Narration stopped.";
+    }
+
+});
+
 
 /* =========================================
-BUILT-IN PLANT NURSERY DIRECTORY
-NO GPS
-NO LOCATION PERMISSION
-NO OPENSTREETMAP
+   9. COPY INFORMATION
 ========================================= */
 
-const findNurseriesButton =
-document.getElementById("findNurseries");
+$("copy")?.addEventListener("click", async () => {
 
-const nurseryStatus =
-document.getElementById("nurseryStatus");
+    const copyStatus = $("copyStatus");
 
-const nurseryResults =
-document.getElementById("nurseryResults");
+    if (!currentPlant) {
 
-/* Five built-in nursery listings in Begusarai. */
+        if (copyStatus) {
+            copyStatus.textContent =
+                "Identify a plant first.";
+        }
+
+        return;
+
+    }
+
+    const text = `
+${currentPlant.name}
+
+Scientific Name:
+${currentPlant.scientific}
+
+Overview:
+${currentPlant.overview}
+
+Characteristics:
+${currentPlant.characteristics}
+
+Origin:
+${currentPlant.origin}
+
+Traditional Uses:
+${currentPlant.uses}
+
+Interesting Facts:
+${currentPlant.facts}
+`;
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        if (copyStatus) {
+            copyStatus.textContent =
+                "✅ Information copied!";
+        }
+
+    } catch (error) {
+
+        if (copyStatus) {
+            copyStatus.textContent =
+                "Unable to copy information.";
+        }
+
+    }
+
+});
+
+
+/* =========================================
+   10. TEACHABLE MACHINE MODEL
+========================================= */
+
+async function loadModel() {
+
+    if ($("categoryStatus")) {
+        $("categoryStatus").textContent =
+            "Loading AI model...";
+    }
+
+    try {
+
+        model = await tmImage.load(
+            MODEL_URL + "model.json",
+            MODEL_URL + "metadata.json"
+        );
+
+        if ($("categoryStatus")) {
+            $("categoryStatus").textContent =
+                "✅ AI model ready. Upload a plant image.";
+        }
+
+    } catch (error) {
+
+        console.error("Model loading error:", error);
+
+        if ($("categoryStatus")) {
+            $("categoryStatus").textContent =
+                "Unable to load AI model. Check your internet connection.";
+        }
+
+    }
+
+}
+
+loadModel();
+
+
+/* =========================================
+   11. IMAGE UPLOAD
+========================================= */
+
+$("file")?.addEventListener("change", event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+
+        $("categoryStatus").textContent =
+            "Please select an image.";
+
+        return;
+
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = event => {
+
+        currentImage = new Image();
+
+        currentImage.onload = () => {
+
+            $("preview").src = event.target.result;
+
+            $("previewBox").classList.remove("hidden");
+
+            $("classify").disabled = false;
+
+            $("categoryStatus").textContent =
+                "Image ready. Click Identify Plant.";
+
+        };
+
+        currentImage.src = event.target.result;
+
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+
+/* =========================================
+   12. REMOVE IMAGE
+========================================= */
+
+$("remove")?.addEventListener("click", () => {
+
+    currentImage = null;
+
+    $("file").value = "";
+
+    $("preview").src = "";
+
+    $("previewBox").classList.add("hidden");
+
+    $("classify").disabled = true;
+
+    $("predictions").innerHTML = "";
+
+    $("categoryStatus").textContent =
+        "Upload another plant image.";
+
+});
+
+
+/* =========================================
+   13. AI CLASSIFICATION
+========================================= */
+
+async function classifyPlant() {
+
+    if (!model) {
+
+        $("categoryStatus").textContent =
+            "Please wait. AI model is loading.";
+
+        return;
+
+    }
+
+    if (!currentImage) {
+
+        $("categoryStatus").textContent =
+            "Please upload or capture an image.";
+
+        return;
+
+    }
+
+    const button = $("classify");
+
+    button.disabled = true;
+    button.textContent = "Identifying...";
+
+    $("categoryStatus").textContent =
+        "🔍 Analysing image...";
+
+    $("predictions").innerHTML = "";
+
+    try {
+
+        const results =
+            await model.predict(currentImage);
+
+        results.sort((a, b) =>
+            b.probability - a.probability
+        );
+
+        displayPredictions(results);
+
+        const best = results[0];
+
+        const confidence =
+            best.probability * 100;
+
+        if (confidence < 50) {
+
+            $("categoryStatus").textContent =
+                "⚠️ Not confident enough. Try another clear image.";
+
+            return;
+
+        }
+
+        const plant = findPlant(best.className);
+
+        if (!plant) {
+
+            $("categoryStatus").textContent =
+                "AI identified " + best.className +
+                ", but information is unavailable.";
+
+            return;
+
+        }
+
+        $("categoryStatus").textContent =
+            `✅ Identified: ${plant.name} (${confidence.toFixed(1)}%)`;
+
+        displayPlant(plant);
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("categoryStatus").textContent =
+            "Identification failed. Please try again.";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "🔍 Identify Plant";
+
+    }
+
+}
+
+$("classify")?.addEventListener(
+    "click",
+    classifyPlant
+);
+
+
+/* =========================================
+   14. PREDICTION RESULTS
+========================================= */
+
+function displayPredictions(results) {
+
+    const predictions = $("predictions");
+
+    predictions.innerHTML =
+        "<h3>AI Prediction Results</h3>";
+
+    results.slice(0, 5).forEach(result => {
+
+        const percentage =
+            (result.probability * 100).toFixed(1);
+
+        const row =
+            document.createElement("div");
+
+        row.className = "prediction-item";
+
+        const heading =
+            document.createElement("div");
+
+        heading.className = "prediction-heading";
+
+        const name =
+            document.createElement("span");
+
+        name.textContent = result.className;
+
+        const percent =
+            document.createElement("strong");
+
+        percent.textContent = percentage + "%";
+
+        heading.appendChild(name);
+        heading.appendChild(percent);
+
+        const track =
+            document.createElement("div");
+
+        track.className = "prediction-track";
+
+        const fill =
+            document.createElement("div");
+
+        fill.className = "prediction-fill";
+        fill.style.width = percentage + "%";
+
+        track.appendChild(fill);
+
+        row.appendChild(heading);
+        row.appendChild(track);
+
+        predictions.appendChild(row);
+
+    });
+
+}
+
+
+/* =========================================
+   15. CAMERA
+========================================= */
+
+async function openCamera() {
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+
+        $("categoryStatus").textContent =
+            "Camera is unavailable. Open the website using HTTPS.";
+
+        return;
+
+    }
+
+    try {
+
+        cameraStream =
+            await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: "environment"
+                },
+                audio: false
+            });
+
+        $("cameraVideo").srcObject = cameraStream;
+
+        $("cameraBox").classList.remove("hidden");
+
+        $("categoryStatus").textContent =
+            "Camera started. Capture a plant photo.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("categoryStatus").textContent =
+            "Camera permission denied or unavailable.";
+
+    }
+
+}
+
+
+function closeCamera() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
+        cameraStream = null;
+
+    }
+
+    if ($("cameraVideo")) {
+        $("cameraVideo").srcObject = null;
+    }
+
+    $("cameraBox")?.classList.add("hidden");
+
+}
+
+
+function takePhoto() {
+
+    const video = $("cameraVideo");
+    const canvas = $("cameraCanvas");
+
+    if (!video.videoWidth) {
+
+        $("categoryStatus").textContent =
+            "Camera is not ready. Please wait.";
+
+        return;
+
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const imageData =
+        canvas.toDataURL("image/jpeg");
+
+    currentImage = new Image();
+
+    currentImage.onload = () => {
+
+        $("preview").src = imageData;
+
+        $("previewBox").classList.remove("hidden");
+
+        $("classify").disabled = false;
+
+        $("categoryStatus").textContent =
+            "Photo captured. Click Identify Plant.";
+
+        closeCamera();
+
+    };
+
+    currentImage.src = imageData;
+
+}
+
+$("startCamera")?.addEventListener(
+    "click",
+    openCamera
+);
+
+$("stopCamera")?.addEventListener(
+    "click",
+    closeCamera
+);
+
+$("capturePhoto")?.addEventListener(
+    "click",
+    takePhoto
+);
+
+
+/* =========================================
+   16. BUILT-IN HEALTH DATABASE
+   40 COMMON HEALTH TOPICS
+========================================= */
+
+const HEALTH_DATABASE = {
+
+    "Common Cold": {
+        keywords: ["cold", "common cold", "running nose", "runny nose"],
+        plants: ["Tulsi", "Mint", "Ginger"]
+    },
+
+    "Cough": {
+        keywords: ["cough", "dry cough", "wet cough"],
+        plants: ["Tulsi", "Ginger", "Licorice"]
+    },
+
+    "Sore Throat": {
+        keywords: ["sore throat", "throat pain", "throat irritation"],
+        plants: ["Tulsi", "Ginger", "Licorice"]
+    },
+
+    "Indigestion": {
+        keywords: ["indigestion", "dyspepsia", "poor digestion"],
+        plants: ["Mint", "Ginger", "Fennel"]
+    },
+
+    "Bloating": {
+        keywords: ["bloating", "gas", "stomach gas"],
+        plants: ["Fennel", "Mint", "Ginger"]
+    },
+
+    "Nausea": {
+        keywords: ["nausea", "feeling sick", "queasiness"],
+        plants: ["Ginger", "Mint"]
+    },
+
+    "Constipation": {
+        keywords: ["constipation", "hard stool"],
+        plants: ["Fennel"]
+    },
+
+    "Diarrhoea": {
+        keywords: ["diarrhoea", "diarrhea", "loose motion"],
+        plants: ["Pomegranate", "Ginger"]
+    },
+
+    "Acidity": {
+        keywords: ["acidity", "heartburn", "acid reflux"],
+        plants: ["Ginger", "Chamomile"]
+    },
+
+    "Mouth Odour": {
+        keywords: ["mouth odour", "bad breath", "halitosis"],
+        plants: ["Mint", "Clove"]
+    },
+
+    "Toothache": {
+        keywords: ["toothache", "tooth pain", "dental pain"],
+        plants: ["Clove"]
+    },
+
+    "Skin Irritation": {
+        keywords: ["skin irritation", "itching", "itchy skin"],
+        plants: ["Aloe Vera", "Neem"]
+    },
+
+    "Dry Skin": {
+        keywords: ["dry skin", "skin dryness"],
+        plants: ["Aloe Vera"]
+    },
+
+    "Minor Skin Burns": {
+        keywords: ["minor burns", "small burns", "sunburn"],
+        plants: ["Aloe Vera"]
+    },
+
+    "Dandruff": {
+        keywords: ["dandruff", "scalp flakes"],
+        plants: ["Neem", "Aloe Vera"]
+    },
+
+    "Hair Care": {
+        keywords: ["hair care", "hair health"],
+        plants: ["Amla", "Hibiscus", "Aloe Vera"]
+    },
+
+    "Stress": {
+        keywords: ["stress", "mental stress"],
+        plants: ["Chamomile", "Lavender"]
+    },
+
+    "Sleep Difficulties": {
+        keywords: ["sleep difficulties", "poor sleep", "insomnia"],
+        plants: ["Chamomile", "Lavender"]
+    },
+
+    "Headache": {
+        keywords: ["headache", "head pain"],
+        plants: ["Mint", "Lavender"]
+    },
+
+    "Menstrual Discomfort": {
+        keywords: ["menstrual discomfort", "period pain", "menstrual cramps"],
+        plants: ["Ginger", "Chamomile"]
+    },
+
+    "Joint Discomfort": {
+        keywords: ["joint discomfort", "joint pain"],
+        plants: ["Turmeric", "Ginger"]
+    },
+
+    "Muscle Soreness": {
+        keywords: ["muscle soreness", "muscle pain"],
+        plants: ["Turmeric", "Ginger"]
+    },
+
+    "Inflammation Research": {
+        keywords: ["inflammation", "inflammatory"],
+        plants: ["Turmeric", "Ginger"]
+    },
+
+    "Oral Hygiene": {
+        keywords: ["oral hygiene", "mouth hygiene", "gum health"],
+        plants: ["Neem", "Clove"]
+    },
+
+    "Blood Sugar Research": {
+        keywords: ["blood sugar", "diabetes", "high glucose"],
+        plants: ["Cinnamon", "Turmeric"]
+    },
+
+    "Heart Health Research": {
+        keywords: ["heart health", "cardiovascular health"],
+        plants: ["Garlic", "Turmeric"]
+    },
+
+    "Liver Health Research": {
+        keywords: ["liver health", "liver"],
+        plants: ["Turmeric", "Amla"]
+    },
+
+    "Immune System Research": {
+        keywords: ["immunity", "immune system", "immune health"],
+        plants: ["Amla", "Tulsi", "Turmeric"]
+    },
+
+    "Eye Health": {
+        keywords: ["eye health", "eyesight"],
+        plants: ["Amla"]
+    },
+
+    "Respiratory Health": {
+        keywords: ["respiratory health", "breathing health"],
+        plants: ["Tulsi", "Ginger"]
+    },
+
+    "Seasonal Allergies": {
+        keywords: ["seasonal allergies", "hay fever", "allergic rhinitis"],
+        plants: ["Ginger", "Turmeric"]
+    },
+
+    "Sun Exposure Irritation": {
+        keywords: ["sun exposure", "sun irritation"],
+        plants: ["Aloe Vera"]
+    },
+
+    "Foot Odour": {
+        keywords: ["foot odour", "smelly feet"],
+        plants: ["Neem"]
+    },
+
+    "Minor Insect Bites": {
+        keywords: ["insect bites", "mosquito bites", "bug bites"],
+        plants: ["Aloe Vera"]
+    },
+
+    "Nutritional Support": {
+        keywords: ["nutrition", "nutritional support"],
+        plants: ["Moringa", "Amla"]
+    },
+
+    "Low Dietary Vitamin C": {
+        keywords: ["vitamin c", "vitamin c deficiency"],
+        plants: ["Amla"]
+    },
+
+    "Antioxidant Research": {
+        keywords: ["antioxidants", "oxidative stress"],
+        plants: ["Turmeric", "Amla", "Clove"]
+    },
+
+    "General Relaxation": {
+        keywords: ["relaxation", "calming", "calm"],
+        plants: ["Lavender", "Chamomile"]
+    },
+
+    "Digestive Comfort": {
+        keywords: ["digestive comfort", "stomach discomfort"],
+        plants: ["Mint", "Fennel", "Ginger"]
+    },
+
+    "Cold Weather Discomfort": {
+        keywords: ["cold weather discomfort", "winter discomfort"],
+        plants: ["Ginger", "Tulsi"]
+    }
+
+};
+
+
+/* =========================================
+   17. HEALTH DATABASE SEARCH
+========================================= */
+
+const diseaseInput = $("diseaseInput");
+const diseaseResults = $("diseaseResults");
+const searchDiseaseButton = $("searchDisease");
+const diseaseSuggestions = $("diseaseSuggestions");
+
+
+function getMatchingCondition(query) {
+
+    const search = normalizeText(query);
+
+    if (!search) return [];
+
+    return Object.entries(HEALTH_DATABASE).filter(
+        ([condition, data]) => {
+
+            const allNames = [
+                condition,
+                ...data.keywords
+            ];
+
+            return allNames.some(name => {
+
+                const normalized = normalizeText(name);
+
+                return normalized === search ||
+                    normalized.includes(search) ||
+                    search.includes(normalized);
+
+            });
+
+        }
+    );
+
+}
+
+
+/* =========================================
+   18. SEARCH SUGGESTIONS
+========================================= */
+
+function showDiseaseSuggestions() {
+
+    if (!diseaseInput || !diseaseSuggestions) return;
+
+    const query = normalizeText(diseaseInput.value);
+
+    diseaseSuggestions.innerHTML = "";
+
+    if (!query) return;
+
+    const matches = getMatchingCondition(query);
+
+    matches.slice(0, 6).forEach(([condition]) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "disease-suggestion";
+        button.textContent = condition;
+
+        button.addEventListener("click", () => {
+
+            diseaseInput.value = condition;
+
+            diseaseSuggestions.innerHTML = "";
+
+            searchHealthCondition();
+
+        });
+
+        diseaseSuggestions.appendChild(button);
+
+    });
+
+}
+
+
+/* =========================================
+   19. SHOW HEALTH RESULTS
+========================================= */
+
+function searchHealthCondition() {
+
+    if (!diseaseInput || !diseaseResults) return;
+
+    const query = diseaseInput.value.trim();
+
+    diseaseResults.innerHTML = "";
+
+    diseaseSuggestions.innerHTML = "";
+
+    if (!query) {
+
+        diseaseResults.innerHTML = `
+            <div class="disease-result-card">
+                <h3>Enter a health condition</h3>
+                <p>Type a condition to search our database.</p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    const matches = getMatchingCondition(query);
+
+    if (matches.length === 0) {
+
+        diseaseResults.innerHTML = `
+            <div class="disease-result-card">
+                <h3>❌ No matching condition found</h3>
+
+                <p>
+                    Try another spelling or search for:
+                    Cold, Cough, Acidity, Skin Irritation,
+                    Diabetes, Stress, Hair Care or Toothache.
+                </p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    matches.forEach(([condition, data]) => {
+
+        const resultCard =
+            document.createElement("div");
+
+        resultCard.className = "disease-result-card";
+
+        const heading =
+            document.createElement("h3");
+
+        heading.textContent =
+            "🌿 " + condition;
+
+        resultCard.appendChild(heading);
+
+        const subtitle =
+            document.createElement("p");
+
+        subtitle.textContent =
+            "Plants traditionally associated with this topic or studied in related research:";
+
+        resultCard.appendChild(subtitle);
+
+        data.plants.forEach(plantName => {
+
+            const plant =
+                PLANTS.find(item =>
+                    normalizeText(item.name) ===
+                    normalizeText(plantName)
+                );
+
+            if (!plant) return;
+
+            const plantCard =
+                document.createElement("div");
+
+            plantCard.className = "disease-plant-card";
+
+            const title =
+                document.createElement("h4");
+
+            title.textContent =
+                plant.emoji + " " + plant.name;
+
+            const scientific =
+                document.createElement("p");
+
+            scientific.innerHTML =
+                "<i>" + plant.scientific + "</i>";
+
+            const description =
+                document.createElement("p");
+
+            description.textContent =
+                plant.overview;
+
+            const uses =
+                document.createElement("p");
+
+            uses.textContent =
+                "Traditional uses: " + plant.uses;
+
+            const detailsButton =
+                document.createElement("button");
+
+            detailsButton.type = "button";
+
+            detailsButton.textContent =
+                "View Plant Information";
+
+            detailsButton.addEventListener("click", () => {
+
+                displayPlant(plant);
+
+            });
+
+            plantCard.appendChild(title);
+            plantCard.appendChild(scientific);
+            plantCard.appendChild(description);
+            plantCard.appendChild(uses);
+            plantCard.appendChild(detailsButton);
+
+            resultCard.appendChild(plantCard);
+
+        });
+
+        diseaseResults.appendChild(resultCard);
+
+    });
+
+}
+
+
+/* =========================================
+   20. CONNECT HEALTH SEARCH EVENTS
+========================================= */
+
+if (
+    diseaseInput &&
+    diseaseResults &&
+    searchDiseaseButton &&
+    diseaseSuggestions
+) {
+
+    diseaseInput.addEventListener(
+        "input",
+        showDiseaseSuggestions
+    );
+
+    searchDiseaseButton.addEventListener(
+        "click",
+        searchHealthCondition
+    );
+
+    diseaseInput.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                searchHealthCondition();
+
+            }
+
+        }
+    );
+
+    console.log(
+        "Health database loaded:",
+        Object.keys(HEALTH_DATABASE).length,
+        "topics"
+    );
+
+} else {
+
+    console.error(
+        "Health Explorer HTML elements are missing."
+    );
+
+}
+
+
+/* =========================================
+   21. NURSERY DIRECTORY
+========================================= */
+
+const FIXED_ORIGIN =
+"BR DAV Public School, Barauni Refinery Township, Begusarai, Bihar 851117";
+
 
 const NURSERIES = [
 
-{  
-    name: "Hari Om Nursery – Ship Gate",  
-    address: "Ship Gate, Township, NH-31, Begusarai, Bihar 851117",  
-    mapSearch: "Hari Om Nursery Ship Gate Township NH 31 Begusarai Bihar 851117"  
-},  
+{
+name:"Hari Om Nursery – Ship Gate",
+address:"Ship Gate, Township, NH-31",
+mapSearch:"Hari Om Nursery Ship Gate Township NH 31 Begusarai Bihar"
+},
 
-{  
-    name: "Hari Om Nursery – Makardahi",  
-    address: "Refinery Township Road, near Makardahi, Begusarai, Bihar 851134",  
-    mapSearch: "Hari Om Nursery Refinery Township Road Makardahi Begusarai Bihar 851134"  
-},  
+{
+name:"Hari Om Nursery – Makardahi",
+address:"Refinery Township Road, near Makardahi",
+mapSearch:"Hari Om Nursery Refinery Township Road Makardahi Begusarai Bihar"
+},
 
-{  
-    name: "Sumitra Nursery – Head Branch",  
-    address: "Mergang, near Barauni IOC Township, Begusarai, Bihar 851101",  
-    mapSearch: "Sumitra Nursery Head Branch Mergang near Barauni IOC Township Begusarai Bihar"  
-},  
+{
+name:"Sumitra Nursery – Head Branch",
+address:"Mergang, near Barauni IOC Township",
+mapSearch:"Sumitra Nursery Head Branch Mergang near Barauni IOC Township Begusarai Bihar"
+},
 
-{  
-    name: "Sumitra Nursery – Singhaul Dih",  
-    address: "Singhaul Dih, Begusarai, Bihar 851134",  
-    mapSearch: "Sumitra Nursery Singhaul Dih Begusarai Bihar 851134"  
-},  
+{
+name:"Sumitra Nursery – Singhaul Dih",
+address:"Singhaul Dih",
+mapSearch:"Sumitra Nursery Singhaul Dih Begusarai Bihar"
+},
 
-{  
-    name: "Zen Garden",  
-    address: "Kapasiya, Begusarai, Bihar",  
-    mapSearch: "Zen Garden Kapasiya Begusarai Bihar"  
+{
+name:"Zen Garden",
+address:"Kapasiya",
+mapSearch:"Zen Garden Kapasiya Begusarai Bihar"
 }
 
 ];
 
-/* Display all five built-in nurseries. */
 
 function displayNurseries() {
 
-if (!nurseryResults) {  
-    console.error("Nursery results container not found.");  
-    return;  
-}  
+    const nurseryResults = $("nurseryResults");
+    const nurseryStatus = $("nurseryStatus");
 
-nurseryResults.innerHTML = "";  
+    if (!nurseryResults) return;
 
-if (nurseryStatus) {  
-    nurseryStatus.textContent =  
-        "Showing all 5 nurseries in the Begusarai directory.";  
-}  
+    nurseryResults.innerHTML = "";
 
-NURSERIES.forEach(function (nursery) {  
+    NURSERIES.forEach(nursery => {
 
-    const card = document.createElement("div");  
+        const card =
+            document.createElement("div");
 
-    card.className = "nursery-result";  
+        card.className = "nursery-item";
 
-    const heading = document.createElement("h3");  
+        const title =
+            document.createElement("h3");
 
-    heading.textContent =  
-        "🪴 " + nursery.name;  
+        title.textContent =
+            "🪴 " + nursery.name;
 
-    const address = document.createElement("p");  
+        const address =
+            document.createElement("p");
 
-    address.textContent =  
-        "📍 " + nursery.address;  
+        address.textContent =
+            nursery.address;
 
-    const mapButton = document.createElement("a");  
+        const button =
+            document.createElement("a");
 
-    mapButton.href =  
-        "https://www.google.com/maps/dir/?api=1&destination=" +  
-        encodeURIComponent(nursery.mapSearch);  
+        button.className = "direction-button";
 
-    mapButton.target = "_blank";  
+        button.textContent =
+            "📍 Get Directions";
 
-    mapButton.rel = "noopener noreferrer";  
+        const mapsURL =
+            "https://www.google.com/maps/dir/?api=1" +
+            "&origin=" + encodeURIComponent(FIXED_ORIGIN) +
+            "&destination=" + encodeURIComponent(nursery.mapSearch) +
+            "&travelmode=driving";
 
-    mapButton.textContent =  
-        "Get Directions";  
+        button.href = mapsURL;
+        button.target = "_blank";
+        button.rel = "noopener noreferrer";
 
-    card.appendChild(heading);  
+        card.appendChild(title);
+        card.appendChild(address);
+        card.appendChild(button);
 
-    card.appendChild(address);  
+        nurseryResults.appendChild(card);
 
-    card.appendChild(mapButton);  
+    });
 
-    nurseryResults.appendChild(card);  
+    if (nurseryStatus) {
+        nurseryStatus.textContent =
+            "Showing all 5 nursery listings.";
+    }
+
+}
+
+$("findNurseries")?.addEventListener(
+    "click",
+    displayNurseries
+);
+
+
+/* =========================================
+   22. CLEANUP
+========================================= */
+
+window.addEventListener("beforeunload", () => {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
+    }
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
 
 });
 
-}
-
-/* Find Nurseries button. */
-
-if (findNurseriesButton) {
-
-findNurseriesButton.addEventListener(  
-    "click",  
-    displayNurseries  
-);
-
-}
 
 /* =========================================
-END OF APP.JS
+   23. INITIAL SETTINGS
 ========================================= */
+
+$("classify").disabled = true;
+
+console.log(
+    "🌿 Medicinal Plants Explorer loaded successfully!"
+);
