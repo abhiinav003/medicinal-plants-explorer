@@ -7,24 +7,20 @@
 
     <title>Medicinal Plants Explorer</title>
 
-    <!-- Updated CSS version -->
-    <link rel="stylesheet" href="style.css?v=42">
+    <link rel="stylesheet" href="style.css?v=43">
 
-    <!-- TensorFlow.js -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
 
-    <!-- Teachable Machine -->
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
 
-    <!-- Application JavaScript -->
-    <script src="app.js?v=26" defer></script>
+    <script src="app.js?v=43" defer></script>
 </head>
 
 <body>
 
-    <!-- FLOATING LEAVES BACKGROUND -->
+    <!-- FLOATING LEAVES -->
 
-    <div class="leaves-background">
+    <div class="leaves-background" aria-hidden="true">
         <span class="leaf">🍃</span>
         <span class="leaf">🌿</span>
         <span class="leaf">🍃</span>
@@ -36,9 +32,15 @@
     <!-- HEADER -->
 
     <header>
-        <div class="container">
+        <div class="container header-content">
 
-            <h1>🌿 Medicinal Plants Explorer</h1>
+            <div class="title-decoration">✦ BOTANICAL DISCOVERY ✦</div>
+
+            <h1>
+                <span class="title-leaf">🌿</span>
+                Medicinal Plants
+                <span class="title-highlight">Explorer</span>
+            </h1>
 
             <p>Discover the Natural World of Medicinal Plants</p>
 
@@ -57,7 +59,9 @@
 
         <section class="card intro-card">
 
-            <h2>Welcome to Medicinal Plants Explorer 🌱</h2>
+            <div class="intro-icon">🌱</div>
+
+            <h2>Welcome to Medicinal Plants Explorer</h2>
 
             <p>
                 Explore the fascinating world of medicinal plants.
@@ -71,22 +75,20 @@
 
         <!-- PLANT OF THE DAY -->
 
-        <section class="card">
+        <section class="card daily-card">
 
             <h2 class="section-title">
                 🌿 Plant of the Day
             </h2>
 
-            <div id="plantOfTheDay">
-
+            <div id="dailyPlant">
                 <p>Loading today's plant...</p>
-
             </div>
 
         </section>
 
 
-        <!-- AI PLANT IDENTIFICATION -->
+        <!-- AI IDENTIFICATION -->
 
         <section class="card" id="aiIdentification">
 
@@ -99,31 +101,51 @@
                 to identify it using our AI model.
             </p>
 
-            <p id="modelStatus">
+            <p id="modelStatus"></p>
+            <p id="categoryStatus" class="status-message">
                 Loading AI model...
             </p>
 
-            <p id="categoryStatus"></p>
 
+            <!-- UPLOAD AREA -->
 
-            <!-- IMAGE UPLOAD -->
+            <div class="upload-area">
 
-            <label for="file" class="upload-label">
-                📷 Choose Plant Image
-            </label>
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4h14v-4"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"/>
+                    </svg>
+                </div>
 
-            <input
-                type="file"
-                id="file"
-                accept="image/*"
-            >
+                <h3>Upload a Plant Photograph</h3>
 
-            <p id="fileStatus"></p>
+                <p>Choose an image from your device.</p>
+
+                <label for="file" class="upload-label">
+                    Choose Plant Image
+                </label>
+
+                <input
+                    type="file"
+                    id="file"
+                    accept="image/*"
+                >
+
+                <p id="fileStatus"></p>
+
+            </div>
 
 
             <!-- IMAGE PREVIEW -->
 
-            <div id="previewBox" class="hidden">
+            <div id="previewBox" class="preview-box hidden">
+
+                <h3>Selected Image</h3>
 
                 <img
                     id="preview"
@@ -134,17 +156,38 @@
                 <br>
 
                 <button id="remove" type="button">
-                    Remove Image
+                    ✕ Remove Image
                 </button>
 
             </div>
 
 
-            <!-- CAMERA CONTROLS -->
+            <!-- CAMERA -->
 
             <div class="camera-controls">
 
-                <h3>Or Use Your Camera</h3>
+                <div class="camera-heading">
+
+                    <div class="camera-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"/>
+                            <circle cx="12" cy="13" r="3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h3>Use Your Camera</h3>
+                        <p>Capture a plant photograph directly.</p>
+                    </div>
+
+                </div>
 
                 <button id="startCamera" type="button">
                     📸 Start Camera
@@ -161,11 +204,11 @@
                     <div class="camera-buttons">
 
                         <button id="capturePhoto" type="button">
-                            Capture Photo
+                            📷 Capture Photo
                         </button>
 
                         <button id="stopCamera" type="button">
-                            Stop Camera
+                            ✕ Stop Camera
                         </button>
 
                     </div>
@@ -180,10 +223,10 @@
             </div>
 
 
-            <!-- IDENTIFY BUTTON -->
+            <!-- IDENTIFY -->
 
-            <button id="classify" type="button" disabled>
-                Identify Plant 🌱
+            <button id="classify" class="identify-button" type="button" disabled>
+                🔍 Identify Plant
             </button>
 
 
@@ -208,8 +251,6 @@
             <div id="information"></div>
 
 
-            <!-- VOICE CONTROLS -->
-
             <div class="voice-controls">
 
                 <button id="speakInformation" type="button">
@@ -232,8 +273,6 @@
 
             <p id="voiceStatus"></p>
 
-
-            <!-- COPY INFORMATION -->
 
             <button id="copy" type="button">
                 📋 Copy Information
@@ -267,18 +306,13 @@
                 >
 
                 <button id="searchDisease" type="button">
-                    Search
+                    🔍 Search
                 </button>
 
             </div>
 
 
-            <!-- SEARCH SUGGESTIONS -->
-
             <div id="diseaseSuggestions"></div>
-
-
-            <!-- SEARCH RESULTS -->
 
             <div id="diseaseResults"></div>
 
@@ -293,7 +327,7 @@
         </section>
 
 
-        <!-- NEARBY NURSERIES -->
+        <!-- NURSERIES -->
 
         <section class="card" id="nearbyNurseries">
 
@@ -306,7 +340,7 @@
             </p>
 
             <button id="findNurseries" type="button">
-                Find Nurseries
+                📍 Find Nurseries
             </button>
 
             <p id="nurseryStatus"></p>
@@ -324,8 +358,6 @@
                 🎮 Explore Plant Games
             </h2>
 
-
-            <!-- GAME 1 -->
 
             <div class="game-item">
 
@@ -347,8 +379,6 @@
 
             <hr>
 
-
-            <!-- GAME 2 -->
 
             <div class="game-item">
 
@@ -377,20 +407,13 @@
 
     <footer>
 
-        <p>
-            🌿 Medicinal Plants Explorer
-        </p>
+        <p class="footer-title">🌿 Medicinal Plants Explorer</p>
 
-        <p>
-            Discover • Identify • Explore • Learn
-        </p>
+        <p>Discover • Identify • Explore • Learn</p>
 
-        <p>
-            An educational project about medicinal plants.
-        </p>
+        <p>An educational project about medicinal plants.</p>
 
     </footer>
-
 
 </body>
 </html>
