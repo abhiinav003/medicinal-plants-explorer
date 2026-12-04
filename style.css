@@ -1,650 +1,573 @@
 /* =========================================
-MEDICINAL PLANTS EXPLORER
-BOTANICAL DESIGN
+   MEDICINAL PLANTS EXPLORER
+   BOTANICAL DESIGN
 ========================================= */
 
+
+/* ROOT VARIABLES */
+
 :root {
---bg: #f1f7f0;
---card: #ffffff;
---text: #294437;
---muted: #75867b;
---green: #24543e;
---green2: #39765a;
---soft: #e5f0e5;
---border: #dce9dc;
---shadow: 0 8px 25px rgba(35, 75, 53, 0.09);
+    --bg: #f1f7f0;
+    --card: #ffffff;
+    --text: #294437;
+    --muted: #75867b;
+    --green: #24543e;
+    --green2: #39765a;
+    --soft: #e5f0e5;
+    --border: #d5e5d5;
+    --shadow: 0 8px 25px rgba(30, 70, 45, 0.08);
 }
+
+
+/* DARK MODE */
 
 body.dark {
---bg: #14251d;
---card: #20372b;
---text: #e3f1e6;
---muted: #b0c4b5;
---green: #a4d5ae;
---green2: #80bd91;
---soft: #294635;
---border: #3b5947;
---shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    --bg: #101c17;
+    --card: #1b2b23;
+    --text: #e4f1e7;
+    --muted: #a7b9aa;
+    --green: #80b995;
+    --green2: #9ac9a9;
+    --soft: #263b2e;
+    --border: #344b3b;
+    --shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
 }
 
-{
-margin: 0;
-padding: 0;
-box-sizing: border-box;
-}
 
+/* GENERAL */
+
+* {
+    box-sizing: border-box;
+}
 
 html {
-scroll-behavior: smooth;
+    scroll-behavior: smooth;
 }
 
 body {
-background: var(--bg);
-color: var(--text);
-font-family: Arial, sans-serif;
-line-height: 1.7;
-transition: background 0.3s, color 0.3s;
-overflow-x: hidden;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
 }
-
-/* =========================================
-FLOATING LEAVES
-========================================= */
-
-.leaves-background {
-position: fixed;
-inset: 0;
-overflow: hidden;
-pointer-events: none;
-z-index: 0;
-}
-
-.leaf {
-position: absolute;
-color: #6caa7b;
-opacity: 0.16;
-font-size: 28px;
-animation: floatLeaf 12s linear infinite;
-}
-
-.leaf:nth-child(1) {
-left: 8%;
-animation-delay: 0s;
-}
-
-.leaf:nth-child(2) {
-left: 28%;
-animation-delay: 3s;
-}
-
-.leaf:nth-child(3) {
-left: 55%;
-animation-delay: 6s;
-}
-
-.leaf:nth-child(4) {
-left: 78%;
-animation-delay: 2s;
-}
-
-.leaf:nth-child(5) {
-left: 92%;
-animation-delay: 8s;
-}
-
-@keyframes floatLeaf {
-
-0% {  
-    transform: translateY(105vh) rotate(0deg);  
-}  
-
-100% {  
-    transform: translateY(-15vh) rotate(360deg);  
-}
-
-}
-
-/* =========================================
-GENERAL LAYOUT
-========================================= */
 
 .container {
-width: 92%;
-max-width: 1100px;
-margin: auto;
-}
-
-header,
-main,
-footer {
-position: relative;
-z-index: 1;
+    width: 92%;
+    max-width: 1100px;
+    margin: auto;
 }
 
 section {
-padding: 35px 0;
-}
-
-h1, h2, h3 {
-color: var(--green);
-line-height: 1.3;
+    margin: 35px 0;
 }
 
 p {
-color: var(--muted);
+    line-height: 1.7;
 }
 
-.section-title {
-text-align: center;
-margin-bottom: 22px;
-font-size: 27px;
-}
 
-.card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: 18px;
-padding: 25px;
-box-shadow: var(--shadow);
-transition: background 0.3s;
-}
-
-/* =========================================
-HEADER
-========================================= */
+/* HEADER */
 
 header {
-text-align: center;
-padding: 35px 15px 20px;
+    background: linear-gradient(
+        135deg,
+        #24543e,
+        #39765a
+    );
+
+    color: white;
+    text-align: center;
+    padding: 45px 15px;
+    border-radius: 0 0 30px 30px;
 }
 
 header h1 {
-font-size: clamp(28px, 5vw, 43px);
-letter-spacing: 1px;
+    font-size: 32px;
+    margin: 0 0 12px;
 }
 
 header p {
-margin-top: 8px;
+    margin: 8px 0 22px;
+    color: #e2f1e5;
 }
 
-/* =========================================
-THEME TOGGLE
-========================================= */
 
-.theme-area {
-display: flex;
-justify-content: center;
-align-items: center;
-margin: 18px auto 25px;
-}
+/* THEME BUTTON */
 
 #themeToggle {
-background: var(--green);
-color: white;
-border: none;
-padding: 11px 25px;
-border-radius: 30px;
-font-size: 15px;
-font-weight: bold;
-cursor: pointer;
-transition: 0.25s;
+    background: white;
+    color: #24543e;
+    border: none;
+    border-radius: 30px;
+    padding: 11px 20px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-#themeToggle:hover {
-transform: translateY(-2px);
-opacity: 0.9;
-}
 
-/* =========================================
-INTRODUCTION
-========================================= */
+/* CARDS */
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 23px;
+    box-shadow: var(--shadow);
+    transition: background 0.3s;
+}
 
 .intro-card {
-text-align: center;
-padding: 30px;
+    text-align: center;
+    padding: 30px;
 }
 
 .intro-card h2 {
-margin-bottom: 12px;
+    color: var(--green);
 }
 
-/* =========================================
-PLANT OF THE DAY
-========================================= */
 
-.daily-card {
-text-align: center;
-border-left: 5px solid var(--green2);
+/* SECTION TITLES */
+
+.section-title {
+    font-size: 24px;
+    color: var(--green);
+    margin-bottom: 18px;
 }
 
-.daily-card h2 {
-margin-bottom: 12px;
+
+/* BUTTONS */
+
+button {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px 3px;
+    transition: 0.2s;
 }
 
-.daily-card h3 {
-font-size: 25px;
-margin: 10px 0;
-}
-
-.daily-icon {
-font-size: 45px;
-margin-bottom: 8px;
-}
-
-/* =========================================
-AI IDENTIFICATION
-========================================= */
-
-.ai-card {
-text-align: center;
-}
-
-.ai-card h2 {
-margin-bottom: 12px;
-}
-
-.ai-description {
-margin-bottom: 22px;
-}
-
-/* =========================================
-MODERN IMAGE UPLOAD
-========================================= */
-
-.upload-area {
-border: 2px dashed var(--green2);
-background: var(--soft);
-border-radius: 22px;
-padding: 35px 20px;
-margin: 22px 0;
-text-align: center;
-transition: 0.3s ease;
-}
-
-.upload-area:hover {
-border-style: solid;
-transform: translateY(-3px);
-box-shadow: var(--shadow);
-}
-
-.upload-icon {
-font-size: 58px;
-margin-bottom: 12px;
-}
-
-.upload-area h3 {
-margin-bottom: 8px;
-font-size: 21px;
-}
-
-.upload-area p {
-font-size: 14px;
-}
-
-.upload-button {
-display: inline-block;
-background: var(--green);
-color: white;
-padding: 13px 26px;
-margin-top: 18px;
-border-radius: 30px;
-font-weight: bold;
-cursor: pointer;
-transition: 0.3s;
-}
-
-.upload-button:hover {
-opacity: 0.85;
-transform: scale(1.04);
-}
-
-#file {
-display: none;
-}
-
-.upload-hint {
-font-size: 12px !important;
-margin-top: 15px;
-}
-
-/* =========================================
-BUTTONS
-========================================= */
-
-button,
-.action-button {
-border: none;
-background: var(--green);
-color: white;
-padding: 11px 20px;
-border-radius: 9px;
-font-size: 14px;
-font-weight: bold;
-cursor: pointer;
-margin: 5px;
-transition: 0.2s;
-}
-
-button:hover,
-.action-button:hover {
-opacity: 0.85;
-transform: translateY(-1px);
+button:hover {
+    background: var(--green2);
+    transform: translateY(-2px);
 }
 
 button:disabled {
-opacity: 0.5;
-cursor: not-allowed;
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
 }
 
-/* =========================================
-IMAGE PREVIEW
-========================================= */
 
-#previewBox {
-display: none;
-margin: 20px auto;
+/* FLOATING LEAVES */
+
+.leaves-background {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.leaf {
+    position: absolute;
+    font-size: 25px;
+    opacity: 0.15;
+}
+
+.leaf:nth-child(1) {
+    top: 12%;
+    left: 5%;
+}
+
+.leaf:nth-child(2) {
+    top: 35%;
+    right: 7%;
+}
+
+.leaf:nth-child(3) {
+    top: 60%;
+    left: 8%;
+}
+
+.leaf:nth-child(4) {
+    top: 75%;
+    right: 12%;
+}
+
+.leaf:nth-child(5) {
+    top: 90%;
+    left: 45%;
+}
+
+
+/* PLANT OF THE DAY */
+
+#dailyPlant {
+    text-align: center;
+}
+
+.daily-plant-emoji {
+    font-size: 55px;
+    margin: 10px;
+}
+
+.daily-plant-content h3 {
+    color: var(--green);
+    font-size: 25px;
+}
+
+
+/* IMAGE UPLOAD */
+
+.upload-label {
+    display: block;
+    width: fit-content;
+    padding: 13px 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--green);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#file {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    color: var(--text);
 }
 
 #preview {
-max-width: 100%;
-width: 300px;
-max-height: 300px;
-object-fit: contain;
-border-radius: 14px;
-border: 3px solid var(--border);
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 14px;
+    margin: 15px 0;
+    object-fit: contain;
 }
 
-/* =========================================
-WEBCAM
-========================================= */
 
-.camera-section {
-margin-top: 22px;
-}
+/* CAMERA */
 
-#cameraBox {
-display: none;
-margin: 18px auto;
+.camera-controls {
+    margin: 15px 0;
 }
 
 #cameraVideo {
-width: 100%;
-max-width: 420px;
-border-radius: 15px;
-background: #111;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 15px;
+    margin: 12px 0;
+    background: black;
 }
 
-#cameraCanvas {
-display: none;
+.camera-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-/* =========================================
-STATUS AND PREDICTIONS
-========================================= */
 
-#modelStatus,
-#categoryStatus,
-#copyStatus,
-#voiceStatus {
-margin: 12px 0;
-font-size: 14px;
-}
+/* PREDICTIONS */
 
 #predictions {
-margin-top: 18px;
-text-align: left;
+    margin-top: 20px;
 }
 
 .prediction-item {
-background: var(--soft);
-padding: 12px;
-border-radius: 10px;
-margin: 8px 0;
+    margin: 15px 0;
 }
 
-.prediction-bar {
-height: 8px;
-background: var(--border);
-border-radius: 10px;
-overflow: hidden;
-margin-top: 7px;
+.prediction-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 7px;
+}
+
+.prediction-track {
+    height: 11px;
+    background: var(--soft);
+    border-radius: 20px;
+    overflow: hidden;
 }
 
 .prediction-fill {
-height: 100%;
-background: var(--green2);
-border-radius: 10px;
+    height: 100%;
+    background: var(--green2);
+    border-radius: 20px;
 }
 
-/* =========================================
-PLANT INFORMATION
-========================================= */
 
-#informationSection {
-display: none;
+/* PLANT INFORMATION */
+
+.plant-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
 }
 
-#information {
-line-height: 1.8;
+.plant-emoji {
+    font-size: 45px;
 }
 
-#information h2 {
-margin-bottom: 15px;
+.plant-heading h2 {
+    margin-bottom: 5px;
+    color: var(--green);
 }
 
-#information h3 {
-margin-top: 18px;
-margin-bottom: 5px;
+.info-item {
+    background: var(--soft);
+    padding: 15px;
+    border-radius: 12px;
+    margin: 14px 0;
 }
 
-#information p {
-margin-bottom: 8px;
+.info-item h3 {
+    margin-top: 0;
+    color: var(--green);
 }
 
-#information ul {
-padding-left: 22px;
-color: var(--muted);
+.plant-disclaimer {
+    color: var(--muted);
+    font-size: 13px;
 }
 
-.info-note {
-background: var(--soft);
-border-left: 4px solid var(--green2);
-padding: 13px;
-border-radius: 8px;
-margin-top: 18px;
-}
 
-/* =========================================
-VOICE SECTION
-========================================= */
-
-.voice-section {
-background: var(--soft);
-border: 1px solid var(--border);
-border-radius: 16px;
-padding: 20px;
-margin-top: 25px;
-text-align: center;
-}
-
-.voice-section h3 {
-margin-bottom: 8px;
-}
-
-.voice-section p {
-font-size: 14px;
-}
+/* VOICE */
 
 .voice-controls {
-display: flex;
-flex-wrap: wrap;
-justify-content: center;
-gap: 8px;
-margin-top: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 20px;
 }
 
-.voice-controls button {
-border-radius: 25px;
-padding: 11px 18px;
-margin: 3px;
+#voiceStatus,
+#copyStatus {
+    color: var(--muted);
+    font-size: 13px;
 }
 
-#voiceStatus {
-min-height: 20px;
-font-weight: bold;
-}
 
 /* =========================================
-NEARBY PLANT NURSERIES
-NEW ADDITION
+   HEALTH CONDITION EXPLORER
 ========================================= */
 
-.nursery-card {
-text-align: center;
+.disease-card h3 {
+    color: var(--green);
 }
 
-.nursery-card h3 {
-margin-bottom: 10px;
+.disease-search-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
 }
 
-.nursery-card > p {
-margin-bottom: 15px;
+.disease-search-box input {
+    flex: 1;
+    min-width: 180px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
 }
 
-#findNurseries {
-background: var(--green);
-color: white;
-padding: 13px 25px;
-border-radius: 30px;
-margin: 15px 0;
+.disease-search-box input:focus {
+    border-color: var(--green2);
+    box-shadow: 0 0 0 3px rgba(57, 118, 90, 0.12);
 }
 
-#nurseryStatus {
-margin: 12px 0;
-font-size: 14px;
-font-weight: bold;
+
+/* SEARCH SUGGESTIONS */
+
+#diseaseSuggestions {
+    margin-bottom: 15px;
 }
 
-.nursery-result {
-text-align: left;
-background: var(--soft);
-border: 1px solid var(--border);
-border-radius: 13px;
-padding: 16px;
-margin: 12px 0;
+.disease-suggestion {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 15px;
+    margin: 6px 0;
+    border-radius: 10px;
 }
 
-.nursery-result h3 {
-font-size: 17px;
-margin-bottom: 6px;
+
+/* SEARCH RESULTS */
+
+.disease-result-card {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    color: var(--text);
 }
 
-.nursery-result p {
-font-size: 14px;
-margin: 4px 0;
+.disease-result-card h3 {
+    color: var(--green);
+    margin-top: 0;
 }
 
-.nursery-result a {
-display: inline-block;
-background: var(--green);
-color: white;
-text-decoration: none;
-padding: 8px 15px;
-border-radius: 8px;
-margin-top: 10px;
-font-size: 13px;
-font-weight: bold;
+.disease-plant-card {
+    background: var(--card);
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 13px;
+    border: 1px solid var(--border);
 }
 
-.nursery-result a:hover {
-opacity: 0.85;
+.disease-plant-card h4 {
+    color: var(--green);
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.disease-plant-card p {
+    font-size: 14px;
+}
+
+.disease-plant-card button {
+    margin-top: 8px;
+}
+
+.disease-disclaimer {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 22px;
+}
+
+
+/* =========================================
+   NURSERIES
+========================================= */
+
+.nursery-item {
+    background: var(--soft);
+    padding: 18px;
+    border-radius: 13px;
+    margin-top: 15px;
+    border: 1px solid var(--border);
+}
+
+.nursery-item h3 {
+    color: var(--green);
+    margin-top: 0;
+}
+
+.direction-button {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    background: var(--green);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.direction-button:hover {
+    background: var(--green2);
 }
 
 .nursery-note {
-font-size: 12px;
-margin-top: 18px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 20px;
 }
+
 
 /* =========================================
-GAMES
+   GAMES
 ========================================= */
 
-.games-grid {
-display: grid;
-grid-template-columns: repeat(2, 1fr);
-gap: 20px;
+.game-item {
+    padding: 10px 0;
 }
 
-.game-card {
-text-align: center;
-padding: 25px;
+.game-item h3 {
+    color: var(--green);
 }
 
-.game-card h3 {
-margin-bottom: 10px;
+.games-card hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
 }
 
-.game-icon {
-font-size: 42px;
-margin-bottom: 10px;
+
+/* HIDDEN ELEMENTS */
+
+.hidden {
+    display: none !important;
 }
 
-.game-card a {
-display: inline-block;
-margin-top: 15px;
-padding: 10px 20px;
-background: var(--green);
-color: white;
-text-decoration: none;
-border-radius: 9px;
-font-weight: bold;
-}
 
-/* =========================================
-FOOTER
-========================================= */
+/* FOOTER */
 
 footer {
-text-align: center;
-padding: 25px 15px;
-margin-top: 30px;
-border-top: 1px solid var(--border);
-color: var(--muted);
-font-size: 13px;
+    text-align: center;
+    padding: 30px 15px;
+    margin-top: 50px;
+    background: var(--soft);
+    color: var(--text);
 }
 
-/* =========================================
-RESPONSIVE DESIGN
-========================================= */
-
-@media (max-width: 650px) {
-
-.games-grid {  
-    grid-template-columns: 1fr;  
-}  
-
-.card {  
-    padding: 20px;  
-}  
-
-.section-title {  
-    font-size: 23px;  
-}  
-
-header {  
-    padding-top: 25px;  
-}  
-
-.voice-controls button {  
-    flex: 1 1 40%;  
-}  
-
-.upload-area {  
-    padding: 28px 14px;  
-}  
-
-.nursery-result {  
-    padding: 14px;  
+footer p {
+    margin: 5px;
 }
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 35px 12px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .section-title {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .disease-search-box {
+        flex-direction: column;
+    }
+
+    .disease-search-box input {
+        width: 100%;
+    }
+
+    .disease-search-box button {
+        width: 100%;
+    }
+
+    .voice-controls button {
+        flex: 1 1 40%;
+    }
 
 }
