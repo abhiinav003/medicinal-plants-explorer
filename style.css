@@ -46,10 +46,7 @@ body {
     overflow-x: hidden;
 }
 
-
-/* =========================================
-   FLOATING LEAVES
-========================================= */
+/* FLOATING LEAVES */
 
 .leaves-background {
     position: fixed;
@@ -93,7 +90,6 @@ body {
 }
 
 @keyframes floatLeaf {
-
     0% {
         transform: translateY(105vh) rotate(0deg);
     }
@@ -101,13 +97,9 @@ body {
     100% {
         transform: translateY(-15vh) rotate(360deg);
     }
-
 }
 
-
-/* =========================================
-   GENERAL LAYOUT
-========================================= */
+/* GENERAL LAYOUT */
 
 .container {
     width: 92%;
@@ -150,10 +142,7 @@ p {
     transition: background 0.3s;
 }
 
-
-/* =========================================
-   HEADER
-========================================= */
+/* HEADER */
 
 header {
     text-align: center;
@@ -169,10 +158,7 @@ header p {
     margin-top: 8px;
 }
 
-
-/* =========================================
-   THEME TOGGLE
-========================================= */
+/* THEME TOGGLE */
 
 .theme-area {
     display: flex;
@@ -198,10 +184,7 @@ header p {
     opacity: 0.9;
 }
 
-
-/* =========================================
-   INTRODUCTION
-========================================= */
+/* INTRODUCTION */
 
 .intro-card {
     text-align: center;
@@ -212,10 +195,7 @@ header p {
     margin-bottom: 12px;
 }
 
-
-/* =========================================
-   PLANT OF THE DAY
-========================================= */
+/* PLANT OF THE DAY */
 
 .daily-card {
     text-align: center;
@@ -236,10 +216,7 @@ header p {
     margin-bottom: 8px;
 }
 
-
-/* =========================================
-   AI IDENTIFICATION
-========================================= */
+/* AI IDENTIFICATION */
 
 .ai-card {
     text-align: center;
@@ -253,10 +230,7 @@ header p {
     margin-bottom: 22px;
 }
 
-
-/* =========================================
-   MODERN IMAGE UPLOAD
-========================================= */
+/* IMAGE UPLOAD */
 
 .upload-area {
     border: 2px dashed var(--green2);
@@ -314,10 +288,7 @@ header p {
     margin-top: 15px;
 }
 
-
-/* =========================================
-   BUTTONS
-========================================= */
+/* BUTTONS */
 
 button,
 .action-button {
@@ -344,10 +315,7 @@ button:disabled {
     cursor: not-allowed;
 }
 
-
-/* =========================================
-   IMAGE PREVIEW
-========================================= */
+/* IMAGE PREVIEW */
 
 #previewBox {
     display: none;
@@ -363,10 +331,7 @@ button:disabled {
     border: 3px solid var(--border);
 }
 
-
-/* =========================================
-   WEBCAM
-========================================= */
+/* WEBCAM */
 
 .camera-section {
     margin-top: 22px;
@@ -388,10 +353,7 @@ button:disabled {
     display: none;
 }
 
-
-/* =========================================
-   STATUS AND PREDICTIONS
-========================================= */
+/* STATUS AND PREDICTIONS */
 
 #modelStatus,
 #categoryStatus,
@@ -427,10 +389,7 @@ button:disabled {
     border-radius: 10px;
 }
 
-
-/* =========================================
-   PLANT INFORMATION
-========================================= */
+/* PLANT INFORMATION */
 
 #informationSection {
     display: none;
@@ -466,10 +425,7 @@ button:disabled {
     margin-top: 18px;
 }
 
-
-/* =========================================
-   VOICE SECTION
-========================================= */
+/* VOICE SECTION */
 
 .voice-section {
     background: var(--soft);
@@ -507,11 +463,92 @@ button:disabled {
     font-weight: bold;
 }
 
-
 /* =========================================
-   NEARBY PLANT NURSERIES
-   NEW ADDITION
+   DISEASE & MEDICINAL PLANT EXPLORER
 ========================================= */
+
+.disease-card {
+    text-align: center;
+}
+
+.disease-card > h3 {
+    margin-bottom: 10px;
+}
+
+.disease-search-box {
+    display: flex;
+    gap: 10px;
+    margin: 22px 0;
+    flex-wrap: wrap;
+}
+
+.disease-search-box input {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+}
+
+.disease-search-box input:focus {
+    border-color: var(--green2);
+}
+
+.disease-search-box button {
+    padding: 12px 20px;
+    border-radius: 10px;
+}
+
+.disease-result-card {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 13px;
+    background: var(--soft);
+    color: var(--text);
+    text-align: left;
+}
+
+.disease-result-card > h3 {
+    margin-bottom: 10px;
+}
+
+.disease-plant-item {
+    margin-top: 14px;
+    padding: 15px;
+    border-radius: 11px;
+    background: var(--card);
+    border: 1px solid var(--border);
+}
+
+.disease-plant-item h4 {
+    color: var(--green);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.disease-plant-item p {
+    margin: 6px 0;
+    line-height: 1.6;
+}
+
+.disease-small-note {
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.disease-disclaimer {
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 18px;
+    text-align: left;
+}
+
+/* NEARBY NURSERIES */
 
 .nursery-card {
     text-align: center;
@@ -579,10 +616,7 @@ button:disabled {
     margin-top: 18px;
 }
 
-
-/* =========================================
-   GAMES
-========================================= */
+/* GAMES */
 
 .games-grid {
     display: grid;
@@ -615,10 +649,7 @@ button:disabled {
     font-weight: bold;
 }
 
-
-/* =========================================
-   FOOTER
-========================================= */
+/* FOOTER */
 
 footer {
     text-align: center;
@@ -629,10 +660,7 @@ footer {
     font-size: 13px;
 }
 
-
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 650px) {
 
@@ -664,4 +692,12 @@ footer {
         padding: 14px;
     }
 
+    .disease-search-box {
+        flex-direction: column;
+    }
+
+    .disease-search-box input,
+    .disease-search-box button {
+        width: 100%;
+    }
 }
